@@ -183,11 +183,11 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 .s3 { --tile: var(--step-3); --on-tile: var(--on-step-3); }
 .s4 { --tile: var(--step-4); --on-tile: var(--on-step-4); }
 .s5 { --tile: var(--step-5); --on-tile: var(--on-step-5); }
-.map-key { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 24px; }
-.map-key p { color: var(--label); font-weight: 600; }
-.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
-.legend li { display: flex; align-items: center; gap: 8px; }
-.legend i { width: 18px; height: 12px; border-radius: 3px; background: var(--tile); }
+.map-key { margin-bottom: 28px; }
+.map-key p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; margin-bottom: 12px; }
+.map-key strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+.legend { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: 10px; overflow: hidden; }
+.legend li { padding: 13px 14px; background: var(--tile); color: var(--on-tile); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .elsewhere { margin-top: 24px; }
 
 /* ---- Tables ---- */

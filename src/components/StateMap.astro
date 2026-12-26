@@ -23,10 +23,10 @@ const legend = [
 const short = (n: number) => (n < 10 ? formatMoney(n, 'USD') : `$${Math.round(n)}`);
 ---
 
-<div class="map-key note">
-  <p id="map-key">Electricity price per kWh</p>
+<div class="map-key">
+  <p id="map-key"><strong>Electricity price per kWh</strong> <span class="muted">Darker blue is more expensive</span></p>
   <ul class="legend" aria-labelledby="map-key">
-    {legend.map((l, i) => <li class={`s${i + 1}`}><i />{l}</li>)}
+    {legend.map((l, i) => <li class={`s${i + 1}`}>{l}</li>)}
   </ul>
 </div>
 <ul class="map">
