@@ -1,0 +1,30 @@
+---
+import { Picture } from 'astro:assets';
+import type { Appliance } from '../data/schema';
+import { photoFor } from '../lib/photos';
+
+interface Props {
+  appliance: Appliance;
+}
+const { appliance } = Astro.props;
+const photo = photoFor(appliance.slug);
+const info = appliance.image;
+---
+
+{
+  photo && info && (
+    <figure class="photo">
+      <Picture
+        src={photo}
+        alt={info.alt}
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        widths={[400, 800, 1100]}
+        sizes="(max-width: 900px) calc(100vw - 40px), 510px"
+      />
+      <figcaption class="note">
+        Photo: <a href={info.sourcePage} rel="noopener">{info.credit}, Unsplash</a>
+      </figcaption>
+    </figure>
+  )
+}

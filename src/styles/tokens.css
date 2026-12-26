@@ -1,0 +1,389 @@
+/* apple-tokens.css — Apple-style design tokens for the web.
+   Drop in as-is, or copy the parts you need into the project's own token file.
+   Values come from Apple's published system colors and type ramps; where Apple's
+   native value fails WCAG AA as web text, a "-text" variant is provided and noted.
+
+   Dark values are written twice (system preference + explicit choice) because CSS
+   cannot share one block between a media query and an attribute selector.
+   Keep both copies identical. */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Fonts ----------------------------------------------------------
+     SF Pro may not be embedded in a website (license). The system stack reaches
+     it on Apple devices; elsewhere the platform UI face takes over. If the brand
+     needs the same face everywhere, self-host Inter or Geist and put it FIRST. */
+  --font-text: "Geist Variable", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --font-heading: var(--font-text);
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* ---- Type ramp (iOS Dynamic Type "Large", px at 100% zoom, in rem) ----
+     size / line-height / weight. Headline is Body at semibold, not bigger. */
+  --text-large-title: 2.125rem;   /* 34 / 41 */  --lh-large-title: 1.2059;
+  --text-title1: 1.75rem;         /* 28 / 34 */  --lh-title1: 1.2143;
+  --text-title2: 1.375rem;        /* 22 / 28 */  --lh-title2: 1.2727;
+  --text-title3: 1.25rem;         /* 20 / 25 */  --lh-title3: 1.25;
+  --text-headline: 1.0625rem;     /* 17 / 22 semibold */ --lh-headline: 1.2941;
+  --text-body: 1.0625rem;         /* 17 / 22 */  --lh-body: 1.2941;
+  --text-callout: 1rem;           /* 16 / 21 */  --lh-callout: 1.3125;
+  --text-subheadline: 0.9375rem;  /* 15 / 20 */  --lh-subheadline: 1.3333;
+  --text-footnote: 0.8125rem;     /* 13 / 18 */  --lh-footnote: 1.3846;
+  --text-caption1: 0.75rem;       /* 12 / 16 */  --lh-caption1: 1.3333;
+  --text-caption2: 0.6875rem;     /* 11 / 13 */  --lh-caption2: 1.1818;
+  /* Reading text (articles, marketing, long descriptions): apple.com uses 17/25. */
+  --lh-reading: 1.4706;
+
+  /* Tracking. Native SF applies size-specific tracking automatically; browsers do
+     not, so set it. Small text opens up, big text tightens. */
+  --track-caption: 0.005em;
+  --track-footnote: -0.006em;
+  --track-body: -0.011em;      /* Geist at 17px */
+  --track-title: -0.02em;
+  --track-display: -0.025em;   /* 28px and up with SF; use -0.03em with Inter/Geist */
+
+  /* ---- System colors (light) -------------------------------------------
+     Use these for tints, icons, fills and large text. */
+  --system-red: #FF3B30;
+  --system-orange: #FF9500;
+  --system-yellow: #FFCC00;
+  --system-green: #34C759;
+  --system-mint: #00C7BE;
+  --system-teal: #30B0C7;
+  --system-cyan: #32ADE6;
+  --system-blue: #007AFF;
+  --system-indigo: #5856D6;
+  --system-purple: #AF52DE;
+  --system-pink: #FF2D55;
+  --system-brown: #A2845E;
+  --system-gray: #8E8E93;
+  --system-gray2: #AEAEB2;
+  --system-gray3: #C7C7CC;
+  --system-gray4: #D1D1D6;
+  --system-gray5: #E5E5EA;
+  --system-gray6: #F2F2F7;
+
+  /* Accessible variants (Apple's "Increase Contrast" values). Use for colored
+     TEXT under 24px, and swap in under prefers-contrast: more. */
+  --system-red-text: #D70015;     /* 5.4:1 on white */
+  --system-orange-text: #C93400;  /* 5.3:1 */
+  --system-green-text: #1F7A35;   /* 5.4:1 (Apple's #248A3D is 4.4:1, just short) */
+  --system-blue-text: #0066CC;    /* 5.6:1, apple.com link color */
+
+  /* ---- Semantic: tint / accent ----------------------------------------- */
+  --accent: var(--system-blue);            /* icons, selection, focus, switches' tint */
+  --accent-text: var(--system-blue-text);  /* links and text-only buttons */
+  --accent-fill: #0071E3;                  /* filled buttons: white label is 4.7:1 */
+  --accent-fill-hover: #0077ED;
+  --accent-fill-pressed: #006EDB;
+  --on-accent: #FFFFFF;
+  --accent-soft: rgb(0 122 255 / 0.12);    /* "tinted" button bg, selected row */
+  --destructive: var(--system-red);
+  --destructive-text: var(--system-red-text);
+  --success: var(--system-green);
+  --success-text: var(--system-green-text);
+  --warning: var(--system-orange);
+  --focus-ring: rgb(0 122 255 / 0.5);      /* macOS keyboard focus: soft 3-4px halo */
+
+  /* ---- Labels (text) -----------------------------------------------------
+     Apple's secondaryLabel (rgba(60,60,67,.6)) is 3.4:1 on white, under WCAG AA
+     for body text. --label-secondary uses apple.com's #6E6E73 (5.1:1) instead.
+     Keep the translucent Apple value for text on materials, where it picks up
+     the backdrop, and only at 15px semibold / 17px+ or for non-essential text. */
+  --label: #1D1D1F;                        /* apple.com primary text; #000 for pure iOS */
+  --label-secondary: #6E6E73;
+  --label-secondary-vibrant: rgb(60 60 67 / 0.6);
+  --label-tertiary: rgb(60 60 67 / 0.3);   /* placeholders, disabled. Never essential text */
+  --label-quaternary: rgb(60 60 67 / 0.18);
+  --placeholder: rgb(60 60 67 / 0.3);
+
+  /* ---- Fills (behind controls: segmented tracks, search fields, switches) - */
+  --fill: rgb(120 120 128 / 0.2);
+  --fill-secondary: rgb(120 120 128 / 0.16);
+  --fill-tertiary: rgb(118 118 128 / 0.12);
+  --fill-quaternary: rgb(116 116 128 / 0.08);
+
+  /* ---- Backgrounds ---------------------------------------------------------
+     Two stacks. Plain: white page, gray secondary. Grouped (Settings-style):
+     gray page, white sections. Pick one per screen. */
+  --bg: #FFFFFF;
+  --bg-secondary: #F2F2F7;
+  --bg-tertiary: #FFFFFF;
+  --bg-grouped: #F2F2F7;
+  --bg-grouped-secondary: #FFFFFF;
+  --bg-grouped-tertiary: #F2F2F7;
+  --bg-elevated: #FFFFFF;                 /* sheets, popovers in dark get lighter */
+  --bg-marketing-alt: #F5F5F7;            /* apple.com alternate section gray */
+
+  /* ---- Separators ---------------------------------------------------------- */
+  --separator: rgb(60 60 67 / 0.29);      /* 0.5px hairlines over content */
+  --separator-opaque: #C6C6C8;
+  --hairline: 0.5px;                      /* falls back to 1px on 1x screens */
+
+  /* ---- Materials (web approximations of UIBlurEffect / NSVisualEffectView) --
+     Pair with -webkit-backdrop-filter. See references/materials.md. */
+  --material-blur: saturate(180%) blur(20px);
+  --material-ultrathin: rgb(250 250 252 / 0.48);
+  --material-thin: rgb(250 250 252 / 0.62);
+  --material-regular: rgb(250 250 252 / 0.72);
+  --material-thick: rgb(250 250 252 / 0.86);
+  --material-chrome: rgb(250 250 252 / 0.8);  /* bars: apple.com global nav */
+  --material-edge: rgb(255 255 255 / 0.6);    /* inner top highlight */
+  --material-stroke: rgb(0 0 0 / 0.08);       /* 0.5px outer stroke */
+  --scrim: rgb(0 0 0 / 0.2);                  /* behind sheets and alerts */
+
+  /* ---- Shape ----------------------------------------------------------------
+     Concentric rule: inner radius = outer radius - padding between them. */
+  --radius-xs: 6px;      /* macOS small controls, Settings icon tiles at 29px: 7px */
+  --radius-sm: 8px;      /* macOS push buttons, text fields, menu items */
+  --radius-md: 10px;     /* iOS inset-grouped sections (iOS 13-18), segmented track 9px */
+  --radius-lg: 14px;     /* alerts, cards, popovers, large buttons (50px tall: 12-14px) */
+  --radius-xl: 20px;     /* sheets, dialogs, floating sidebars; iOS 26 goes larger */
+  --radius-pill: 9999px; /* functional tracks only: switch, slider, progress. Never buttons, badges, chips or tags */
+
+  /* ---- Spacing: 8pt grid with 4pt half steps --------------------------------- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-20: 80px;
+  --margin-compact: 16px;   /* iOS layout margin, phones */
+  --margin-regular: 20px;   /* iPad / wide phones landscape */
+
+  /* ---- Metrics ---------------------------------------------------------------- */
+  --hit-min: 44px;          /* touch. Pointer-only desktop UI may go to 28-32px */
+  --row-min: 44px;          /* iOS list row */
+  --navbar-h: 44px;         /* inline title bar; large title adds 52px below */
+  --tabbar-h: 49px;         /* plus env(safe-area-inset-bottom) */
+  --toolbar-h: 52px;        /* macOS unified toolbar */
+  --sidebar-w: 240px;       /* macOS source list: 200-280 */
+  --control-h-mac: 28px;    /* macOS-density buttons / fields on desktop web */
+  --content-max: 980px;     /* apple.com reading column; app content can go wider */
+
+  /* ---- Elevation: soft, low-opacity, two passes ------------------------------ */
+  --elev-1: 0 0.5px 1px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.06);
+  --elev-2: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 16px rgb(0 0 0 / 0.08);
+  --elev-3: 0 2px 6px rgb(0 0 0 / 0.08), 0 16px 40px rgb(0 0 0 / 0.14);   /* menus, popovers */
+  --elev-4: 0 4px 12px rgb(0 0 0 / 0.08), 0 30px 60px rgb(0 0 0 / 0.20);  /* sheets, alerts */
+  --elev-segment: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+
+  /* ---- Motion: springs as CSS linear() ---------------------------------------
+     Generated from a damped spring. Use the paired duration. */
+  --spring-smooth: linear(0, 0.039, 0.128, 0.238, 0.351, 0.458, 0.554, 0.637, 0.708, 0.767, 0.815, 0.854, 0.885, 0.91, 0.93, 0.946, 0.958, 0.968, 0.975, 0.981, 0.985, 0.989, 0.991, 0.993, 1);
+  --spring-smooth-dur: 470ms;   /* response 0.4, no bounce: sheets, navigation pushes */
+  --spring-snappy: linear(0, 0.029, 0.1, 0.194, 0.298, 0.402, 0.501, 0.592, 0.672, 0.74, 0.798, 0.847, 0.886, 0.917, 0.941, 0.96, 0.974, 0.985, 0.992, 0.997, 1.001, 1.003, 1.004, 1.005, 1);
+  --spring-snappy-dur: 350ms;   /* response 0.35, damping 0.86: switches, segments, popovers */
+  --spring-bouncy: linear(0, 0.038, 0.13, 0.252, 0.384, 0.514, 0.633, 0.737, 0.823, 0.892, 0.945, 0.983, 1.009, 1.026, 1.035, 1.038, 1.038, 1.035, 1.03, 1.025, 1.02, 1.016, 1.011, 1.008, 1);
+  --spring-bouncy-dur: 500ms;   /* response 0.45, damping 0.72: playful confirmations only */
+  --ease-out: cubic-bezier(0.25, 0.1, 0.25, 1);   /* fades and color changes */
+  --dur-fast: 150ms;            /* hover, press, color */
+  --dur-base: 250ms;            /* fades, small reveals */
+}
+
+/* ---- Dark (system preference) ---------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --system-red: #FF453A; --system-orange: #FF9F0A; --system-yellow: #FFD60A;
+    --system-green: #30D158; --system-mint: #63E6E2; --system-teal: #40C8E0;
+    --system-cyan: #64D2FF; --system-blue: #0A84FF; --system-indigo: #5E5CE6;
+    --system-purple: #BF5AF2; --system-pink: #FF375F; --system-brown: #AC8E68;
+    --system-gray: #8E8E93; --system-gray2: #636366; --system-gray3: #48484A;
+    --system-gray4: #3A3A3C; --system-gray5: #2C2C2E; --system-gray6: #1C1C1E;
+    --system-red-text: #FF6961; --system-orange-text: #FFB340;
+    --system-green-text: #30D158; --system-blue-text: #2997FF;
+
+    --accent-fill: #0071E3; --accent-fill-hover: #0077ED; --accent-fill-pressed: #006EDB;
+    --accent-soft: rgb(10 132 255 / 0.2);
+    --focus-ring: rgb(10 132 255 / 0.6);
+
+    --label: #F5F5F7;
+    --label-secondary: #A1A1A6;
+    --label-secondary-vibrant: rgb(235 235 245 / 0.6);
+    --label-tertiary: rgb(235 235 245 / 0.3);
+    --label-quaternary: rgb(235 235 245 / 0.16);
+    --placeholder: rgb(235 235 245 / 0.3);
+
+    --fill: rgb(120 120 128 / 0.36);
+    --fill-secondary: rgb(120 120 128 / 0.32);
+    --fill-tertiary: rgb(118 118 128 / 0.24);
+    --fill-quaternary: rgb(118 118 128 / 0.18);
+
+    --bg: #000000; --bg-secondary: #1C1C1E; --bg-tertiary: #2C2C2E;
+    --bg-grouped: #000000; --bg-grouped-secondary: #1C1C1E; --bg-grouped-tertiary: #2C2C2E;
+    --bg-elevated: #1C1C1E;
+    --bg-marketing-alt: #161617;
+
+    --separator: rgb(84 84 88 / 0.6);
+    --separator-opaque: #38383A;
+
+    --material-ultrathin: rgb(30 30 32 / 0.5);
+    --material-thin: rgb(30 30 32 / 0.62);
+    --material-regular: rgb(30 30 32 / 0.72);
+    --material-thick: rgb(30 30 32 / 0.86);
+    --material-chrome: rgb(22 22 23 / 0.8);
+    --material-edge: rgb(255 255 255 / 0.08);
+    --material-stroke: rgb(255 255 255 / 0.1);
+    --scrim: rgb(0 0 0 / 0.48);
+
+    /* Dark shadows read as edges: a faint light ring plus deeper black. */
+    --elev-1: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.4);
+    --elev-2: 0 0 0 0.5px rgb(255 255 255 / 0.07), 0 6px 16px rgb(0 0 0 / 0.45);
+    --elev-3: 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 16px 40px rgb(0 0 0 / 0.55);
+    --elev-4: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 30px 60px rgb(0 0 0 / 0.6);
+    --elev-segment: 0 3px 8px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* ---- Dark (explicit choice) — identical copy --------------------------------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --system-red: #FF453A; --system-orange: #FF9F0A; --system-yellow: #FFD60A;
+  --system-green: #30D158; --system-mint: #63E6E2; --system-teal: #40C8E0;
+  --system-cyan: #64D2FF; --system-blue: #0A84FF; --system-indigo: #5E5CE6;
+  --system-purple: #BF5AF2; --system-pink: #FF375F; --system-brown: #AC8E68;
+  --system-gray: #8E8E93; --system-gray2: #636366; --system-gray3: #48484A;
+  --system-gray4: #3A3A3C; --system-gray5: #2C2C2E; --system-gray6: #1C1C1E;
+  --system-red-text: #FF6961; --system-orange-text: #FFB340;
+  --system-green-text: #30D158; --system-blue-text: #2997FF;
+
+  --accent-fill: #0071E3; --accent-fill-hover: #0077ED; --accent-fill-pressed: #006EDB;
+  --accent-soft: rgb(10 132 255 / 0.2);
+  --focus-ring: rgb(10 132 255 / 0.6);
+
+  --label: #F5F5F7;
+  --label-secondary: #A1A1A6;
+  --label-secondary-vibrant: rgb(235 235 245 / 0.6);
+  --label-tertiary: rgb(235 235 245 / 0.3);
+  --label-quaternary: rgb(235 235 245 / 0.16);
+  --placeholder: rgb(235 235 245 / 0.3);
+
+  --fill: rgb(120 120 128 / 0.36);
+  --fill-secondary: rgb(120 120 128 / 0.32);
+  --fill-tertiary: rgb(118 118 128 / 0.24);
+  --fill-quaternary: rgb(118 118 128 / 0.18);
+
+  --bg: #000000; --bg-secondary: #1C1C1E; --bg-tertiary: #2C2C2E;
+  --bg-grouped: #000000; --bg-grouped-secondary: #1C1C1E; --bg-grouped-tertiary: #2C2C2E;
+  --bg-elevated: #1C1C1E;
+  --bg-marketing-alt: #161617;
+
+  --separator: rgb(84 84 88 / 0.6);
+  --separator-opaque: #38383A;
+
+  --material-ultrathin: rgb(30 30 32 / 0.5);
+  --material-thin: rgb(30 30 32 / 0.62);
+  --material-regular: rgb(30 30 32 / 0.72);
+  --material-thick: rgb(30 30 32 / 0.86);
+  --material-chrome: rgb(22 22 23 / 0.8);
+  --material-edge: rgb(255 255 255 / 0.08);
+  --material-stroke: rgb(255 255 255 / 0.1);
+  --scrim: rgb(0 0 0 / 0.48);
+
+  --elev-1: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.4);
+  --elev-2: 0 0 0 0.5px rgb(255 255 255 / 0.07), 0 6px 16px rgb(0 0 0 / 0.45);
+  --elev-3: 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 16px 40px rgb(0 0 0 / 0.55);
+  --elev-4: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 30px 60px rgb(0 0 0 / 0.6);
+  --elev-segment: 0 3px 8px rgb(0 0 0 / 0.3);
+}
+
+/* ---- Increase Contrast (light, then dark) ----------------------------------------- */
+@media (prefers-contrast: more) {
+  :root {
+    --accent: #0040DD; --accent-text: #0040DD; --accent-fill: #0040DD;
+    --destructive: #D70015;
+    --label-secondary: #3C3C43;
+    --separator: rgb(60 60 67 / 0.6);
+    --material-regular: rgb(250 250 252 / 0.94);
+    --material-thick: rgb(250 250 252 / 0.97);
+    --material-chrome: rgb(250 250 252 / 0.94);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #409CFF; --accent-text: #409CFF; --accent-fill: #0040DD;
+    --destructive: #FF6961;
+    --label-secondary: #EBEBF5;
+    --separator: rgb(84 84 88 / 0.9);
+    --material-regular: rgb(30 30 32 / 0.94);
+    --material-thick: rgb(30 30 32 / 0.97);
+    --material-chrome: rgb(22 22 23 / 0.94);
+  }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"] {
+    --accent: #409CFF; --accent-text: #409CFF; --accent-fill: #0040DD;
+    --destructive: #FF6961;
+    --label-secondary: #EBEBF5;
+    --separator: rgb(84 84 88 / 0.9);
+    --material-regular: rgb(30 30 32 / 0.94);
+    --material-thick: rgb(30 30 32 / 0.97);
+    --material-chrome: rgb(22 22 23 / 0.94);
+  }
+}
+
+/* ---- Base ------------------------------------------------------------------------ */
+/* Author display rules (.row { display: flex }) beat the UA's [hidden] rule; this makes
+   el.hidden = true always hide, and take the element out of the tab order. */
+[hidden] { display: none !important; }
+
+html {
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--font-text);
+  font-size: 100%;                   /* respect the user's text size: everything is rem */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--track-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+@media (min-resolution: 2dppx) { :root { --hairline: 0.5px; } }
+@media (max-resolution: 1.99dppx) { :root { --hairline: 1px; } }
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+:focus:not(:focus-visible) { outline: none; }
+/* Headings or containers focused from script (tabindex="-1") after a tap shouldn't ring. */
+[tabindex="-1"]:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Materials ----------------------------------------------------------------- */
+.material-ultrathin, .material-thin, .material-regular, .material-thick, .material-chrome {
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+.material-ultrathin { background-color: var(--material-ultrathin); }
+.material-thin { background-color: var(--material-thin); }
+.material-regular { background-color: var(--material-regular); }
+.material-thick { background-color: var(--material-thick); }
+.material-chrome { background-color: var(--material-chrome); }
+.material-edge { box-shadow: inset 0 0.5px 0 var(--material-edge), 0 0 0 0.5px var(--material-stroke); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .material-ultrathin, .material-thin, .material-regular, .material-thick, .material-chrome {
+    background-color: var(--bg-elevated);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material-ultrathin, .material-thin, .material-regular, .material-thick, .material-chrome {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--bg-elevated);
+  }
+}

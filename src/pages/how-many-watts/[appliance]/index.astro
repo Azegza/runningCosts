@@ -1,60 +1,96 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { appliances } from '../../../data/load';
-import { applianceCopy } from '../../../content/appliance-copy';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Faq from '../../../components/Faq.astro';
+import { appliances, nationalRate } from '../../../data/load';
+import { computeAmps, formatMoney } from '../../../lib/calc';
+import { applianceCost, usVolts } from '../../../lib/page';
+import { noun, runPhrase, withArticle } from '../../../lib/text';
 import { faqLd, breadcrumbLd, type Crumb } from '../../../lib/seo';
 
 export function getStaticPaths() {
-  return appliances.map((appliance) => ({
-    params: { appliance: appliance.slug },
-    props: { appliance },
-  }));
+  return appliances.map((appliance) => ({ params: { appliance: appliance.slug }, props: { appliance } }));
 }
 
 const { appliance } = Astro.props;
-const a = appliance.name.toLowerCase();
+const n = withArticle(noun(appliance));
 const site = Astro.site?.href ?? 'https://runningcost.com/';
 const canonical = `/how-many-watts/${appliance.slug}/`;
-const copy = applianceCopy[appliance.slug];
-const faqs = copy ? copy.faqs({ name: appliance.name, watts: appliance.watts.typical, region: 'the US' }).slice(0, 2) : [];
+const w = appliance.watts;
+const fmt = (x: number) => x.toLocaleString('en-US');
+const volts = usVolts(appliance);
+const c = applianceCost(appliance, nationalRate('us')!);
 const crumbs: Crumb[] = [
   { name: 'Home', url: '/' },
-  { name: `How many watts does a ${a} use`, url: canonical },
+  { name: appliance.name, url: `/cost-to-run/${appliance.slug}/` },
+  { name: 'Wattage', url: canonical },
 ];
-const jsonLd = [breadcrumbLd(crumbs, site), faqLd(faqs)];
+const faqs = [
+  {
+    q: `How many amps does ${n} use?`,
+    a: `At ${fmt(w.typical)} watts, about ${computeAmps(w.typical, volts).toFixed(1)} amps on a ${volts}-volt US circuit, or ${computeAmps(w.typical, 230).toFixed(1)} amps on a 230-volt supply in the UK or Australia.`,
+  },
+  {
+    q: `How many kWh does ${n} use a day?`,
+    a: `About ${c.kwhPerDay.toFixed(1)} kWh with typical use. At the average US price that costs ${formatMoney(c.costPerMonth, 'USD')} a month.`,
+  },
+  {
+    q: 'How do I find the wattage of mine?',
+    a: 'Look for the rating label on the back, the base or inside the door. If it lists only volts and amps, multiply the two to get the maximum watts.',
+  },
+];
+const rows = [w.min, w.typical, w.max].filter((x, i, all) => all.indexOf(x) === i);
 ---
 
 <Base
-  title={`How many watts does a ${a} use? | RunningCost`}
-  description={`A typical ${a} uses ${appliance.watts.typical} W (range ${appliance.watts.min}–${appliance.watts.max} W). See watts, amps and kWh, and what it costs to run.`}
+  title={`How Many Watts Does ${n[0].toUpperCase() + n.slice(1)} Use? (${fmt(w.min)} to ${fmt(w.max)} W)`}
+  description={`${n[0].toUpperCase() + n.slice(1)} typically uses ${fmt(w.typical)} watts, and most fall between ${fmt(w.min)} and ${fmt(w.max)} W. See the amps, the kWh per hour and what it costs to run.`}
   canonical={canonical}
-  jsonLd={jsonLd}
+  jsonLd={[breadcrumbLd(crumbs, site), faqLd(faqs)]}
+  ogImage={appliance.slug}
 >
-  <h1 style="font-size:28px; font-weight:600; line-height:1.25; margin:6px 0 16px;">
-    How many watts does a {a} use?
-  </h1>
+  <div class="wrap page-top" style="padding-bottom: clamp(56px, 7vw, 96px)">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1 class="title">How many watts does {n} use?</h1>
+    <p>
+      <span class="big">{fmt(w.typical)}</span>
+      <span class="big-unit">watts is typical</span>
+    </p>
+    <p class="answer-text">
+      Most draw between <strong>{fmt(w.min)} and {fmt(w.max)} watts</strong> while running.
+      {appliance.kwhPerDayTypical && ' It switches on and off through the day, so it does not draw this much all the time.'}
+    </p>
+    <p class="more"><a href={`/cost-to-run/${appliance.slug}/`}>See what it costs to {runPhrase(appliance)}</a></p>
+  </div>
 
-  <div class="clay-card" style="padding:1.4rem 1.5rem; margin-bottom:1.25rem; background:var(--color-emerald-soft);">
-    <div style="font-size:14px; color:var(--color-emerald-strong); margin-bottom:4px;">A typical {a} uses about</div>
-    <div style="display:flex; align-items:baseline; gap:10px;">
-      <span class="tnum" style="font-size:42px; font-weight:600; color:var(--color-emerald-strong); line-height:1;">{appliance.watts.typical} W</span>
-      <span style="font-size:15px; color:var(--color-emerald-strong);">(range {appliance.watts.min}–{appliance.watts.max} W)</span>
+  <section class="section alt">
+    <div class="wrap split">
+      <h2 class="heading">Watts, amps and energy</h2>
+      <div class="table-scroll">
+        <table class="table">
+          <caption class="vh">{appliance.name} watts, amps and energy per hour</caption>
+          <thead>
+            <tr><th scope="col">Power</th><th scope="col">Amps at {volts}&nbsp;V</th><th scope="col">Amps at 230&nbsp;V</th><th scope="col">kWh per hour</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((x) => (
+              <tr class:list={[{ on: x === w.typical }]}>
+                <th scope="row">{fmt(x)} W</th>
+                <td>{computeAmps(x, volts).toFixed(1)}</td>
+                <td>{computeAmps(x, 230).toFixed(1)}</td>
+                <td>{(x / 1000).toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="clay-card-sm" style="padding:1.1rem 1.25rem; margin-bottom:1.25rem;">
-    <table style="width:100%; border-collapse:collapse; font-size:14px;">
-      <tbody>
-        <tr style="border-bottom:1px solid var(--color-hairline);"><td style="padding:8px 4px; color:var(--color-ink-soft);">Typical power</td><td class="tnum" style="text-align:right; padding:8px 4px;">{appliance.watts.typical} W</td></tr>
-        <tr style="border-bottom:1px solid var(--color-hairline);"><td style="padding:8px 4px; color:var(--color-ink-soft);">Amps at 120 V (US)</td><td class="tnum" style="text-align:right; padding:8px 4px;">{(appliance.watts.typical / 120).toFixed(1)} A</td></tr>
-        <tr style="border-bottom:1px solid var(--color-hairline);"><td style="padding:8px 4px; color:var(--color-ink-soft);">Amps at 230 V (UK/AU)</td><td class="tnum" style="text-align:right; padding:8px 4px;">{(appliance.watts.typical / 230).toFixed(1)} A</td></tr>
-        <tr><td style="padding:8px 4px; color:var(--color-ink-soft);">Energy in 10 hours</td><td class="tnum" style="text-align:right; padding:8px 4px;">{((appliance.watts.typical / 1000) * 10).toFixed(2)} kWh</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <p style="color:var(--color-ink-soft);">
-    Want to know what that costs on your bill?
-    <a href={`/cost-to-run/${appliance.slug}/`}>See the cost to run a {a} →</a>
-  </p>
+  <section class="section">
+    <div class="wrap split">
+      <h2 class="heading">Questions</h2>
+      <Faq qas={faqs} />
+    </div>
+  </section>
 </Base>

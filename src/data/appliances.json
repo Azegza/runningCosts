@@ -8,7 +8,8 @@
     "hoursPerDayDefault": 10,
     "climateRelevance": ["humid"],
     "related": ["air-conditioner", "space-heater"],
-    "productKey": "dehumidifier"
+    "productKey": "dehumidifier",
+    "image": {"alt": "Water droplets covering a window pane in warm light", "credit": "Olga Kovalski", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/a-close-up-of-a-window-with-rain-drops-on-it-RQcdF00-iIg"}
   },
   {
     "slug": "space-heater",
@@ -19,7 +20,8 @@
     "hoursPerDayDefault": 5,
     "climateRelevance": ["cold"],
     "related": ["electric-fireplace", "dehumidifier"],
-    "productKey": "space-heater"
+    "productKey": "space-heater",
+    "image": {"alt": "White electric heater on wheels, plugged in beside a small table", "credit": "e24", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/a-room-with-a-table-and-a-chair-ah03LdkafTA"}
   },
   {
     "slug": "electric-fireplace",
@@ -30,7 +32,8 @@
     "hoursPerDayDefault": 5,
     "climateRelevance": ["cold"],
     "related": ["space-heater", "dehumidifier"],
-    "productKey": "electric-fireplace"
+    "productKey": "electric-fireplace",
+    "image": {"alt": "Electric fireplace glowing in a bright living room", "credit": "Franco Debartolo", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/modern-living-room-with-a-fireplace-and-decorative-vase--coNBx0-TgQ"}
   },
   {
     "slug": "air-conditioner",
@@ -41,7 +44,8 @@
     "hoursPerDayDefault": 8,
     "climateRelevance": ["hot", "humid"],
     "related": ["dehumidifier", "space-heater"],
-    "productKey": "air-conditioner"
+    "productKey": "air-conditioner",
+    "image": {"alt": "White wall-mounted air conditioner above a living room cabinet", "credit": "Caroline Badran", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/modern-living-room-with-air-conditioner-and-decor-BsHycOlU6Bg"}
   },
   {
     "slug": "refrigerator",
@@ -53,7 +57,8 @@
     "kwhPerDayTypical": 1.3,
     "climateRelevance": ["all"],
     "related": ["freezer", "mini-fridge"],
-    "productKey": "refrigerator"
+    "productKey": "refrigerator",
+    "image": {"alt": "Stainless steel two-door refrigerator in a bright kitchen", "credit": "Lisa Anna", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/a-refrigerator-in-a-kitchen-next-to-a-window-ZkWMfHPNWpw"}
   },
   {
     "slug": "mini-fridge",
@@ -65,7 +70,8 @@
     "kwhPerDayTypical": 0.7,
     "climateRelevance": ["all"],
     "related": ["refrigerator", "freezer"],
-    "productKey": "mini-fridge"
+    "productKey": "mini-fridge",
+    "image": {"alt": "Small white refrigerator with drinks standing on top", "credit": "Illia Horokhovsky", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/white-refrigerator-with-drinks-on-top-vaMTThpmTZI"}
   },
   {
     "slug": "freezer",
@@ -77,7 +83,8 @@
     "kwhPerDayTypical": 1.2,
     "climateRelevance": ["all"],
     "related": ["refrigerator", "mini-fridge"],
-    "productKey": "freezer"
+    "productKey": "freezer",
+    "image": {"alt": "Raspberries covered in frost", "credit": "Angel Sinigersky", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/close-up-photo-of-red-fruits-XGrTJnkgAVY"}
   },
   {
     "slug": "tumble-dryer",
@@ -88,7 +95,8 @@
     "hoursPerDayDefault": 1.5,
     "climateRelevance": ["all"],
     "related": ["dehumidifier"],
-    "productKey": "tumble-dryer"
+    "productKey": "tumble-dryer",
+    "image": {"alt": "White washer and dryer side by side in a laundry room", "credit": "Point3D Commercial Imaging Ltd.", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/a-laundry-room-with-a-washer-and-dryer-iPYwrj2CZxE"}
   },
   {
     "slug": "hot-tub",
@@ -100,7 +108,8 @@
     "kwhPerDayTypical": 5.5,
     "climateRelevance": ["cold", "temperate"],
     "related": ["pool-pump"],
-    "productKey": "hot-tub"
+    "productKey": "hot-tub",
+    "image": {"alt": "Outdoor hot tub with its cover open beside a lake", "credit": "Erik Mclean", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/a-hot-tub-sitting-next-to-a-body-of-water-f17NzCj46AM"}
   },
   {
     "slug": "pool-pump",
@@ -111,7 +120,8 @@
     "hoursPerDayDefault": 8,
     "climateRelevance": ["hot", "temperate"],
     "related": ["hot-tub"],
-    "productKey": "pool-pump"
+    "productKey": "pool-pump",
+    "image": {"alt": "Clear blue swimming pool behind a white house", "credit": "Wes Fischer", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/white-house-with-swimming-pool-g39p1kDjvSY"}
   },
   {
     "slug": "ev-charging",
@@ -123,6 +133,7 @@
     "kwhPerDayTypical": 10,
     "climateRelevance": ["all"],
     "related": [],
-    "productKey": "ev-charging"
+    "productKey": "ev-charging",
+    "image": {"alt": "Home EV charger with a coiled cable on a wooden wall", "credit": "Zaptec", "license": "Unsplash License", "sourcePage": "https://unsplash.com/photos/a-black-cord-plugged-into-a-wooden-wall-2n7ugRl1YsQ"}
   }
 ]

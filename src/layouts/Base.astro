@@ -1,219 +1,187 @@
 ---
+import '@fontsource-variable/geist/index.css';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import type { Appliance } from '../data/schema';
 import { appliances } from '../data/load';
+import { photoFor } from '../lib/photos';
+import { lastChecked } from '../lib/regions';
+import { SITE_NAME, siteLd, webPageLd } from '../lib/seo';
 
+export interface Alternate {
+  lang: string;
+  path: string;
+}
 interface Props {
   title: string;
   description: string;
   canonical: string;
   jsonLd?: unknown[];
-  wide?: boolean;
+  /** Same page for other countries (hreflang). */
+  alternates?: Alternate[];
+  /** File in /og/, without extension. */
+  ogImage?: string;
+  noindex?: boolean;
+  /** Appliance whose photo is on this page. */
+  photo?: Appliance;
 }
-const { title, description, canonical, jsonLd = [], wide = false } = Astro.props;
+const { title, description, canonical, jsonLd = [], alternates = [], ogImage = 'default', noindex = false, photo } = Astro.props;
 const site = Astro.site?.href ?? 'https://runningcost.com/';
 const canonicalUrl = new URL(canonical, site).href;
-const maxw = wide ? '1040px' : '820px';
-const navAppliances = appliances.slice(0, 6);
+const image = new URL(`/og/${ogImage}.png`, site).href;
+const photoFile = photo && photoFor(photo.slug);
+const photoLd =
+  photo?.image && photoFile
+    ? {
+        url: new URL((await getImage({ src: photoFile, format: 'jpg', width: 1100 })).src, site).href,
+        caption: photo.image.alt,
+        credit: photo.image.credit,
+        sourcePage: photo.image.sourcePage,
+      }
+    : undefined;
+const blocks = noindex
+  ? []
+  : [siteLd(site), webPageLd({ url: canonicalUrl, name: title, description, dateModified: lastChecked, photo: photoLd }, site), ...jsonLd];
+const navLinks = [
+  { href: '/#appliances', label: 'Appliances' },
+  { href: '/electricity-rates/', label: 'Electricity rates' },
+  { href: '/methodology/', label: 'How we calculate' },
+];
+const path = Astro.url.pathname;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      // Before first paint, so a saved choice never flashes the other theme.
+      try { const t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    {!noindex && <meta name="robots" content="max-image-preview:large, max-snippet:-1" />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.path, site).href} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:site_name" content="RunningCost" />
-    <meta name="twitter:card" content="summary" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    />
-
-    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    {blocks.map((block) => <script is:inline type="application/ld+json" set:html={JSON.stringify(block).replace(/</g, '\\u003c')} />)}
   </head>
   <body>
-    <header class="site-header">
-      <div class="bar" style={`max-width:${maxw};`}>
-        <a href="/" class="brand">
-          <span class="brand-mark">R</span>
-          <span>RunningCost</span>
-        </a>
-        <nav class="nav">
-          <details class="menu">
-            <summary>Appliances</summary>
-            <div class="menu-panel">
-              {
-                navAppliances.map((a) => (
-                  <a href={`/cost-to-run/${a.slug}/`}>{a.name}</a>
-                ))
-              }
-              <a href="/#appliances" style="font-weight:500;">All appliances →</a>
-            </div>
-          </details>
-          <a href="/#regions">Regions</a>
-          <a href="/methodology/">How we calculate</a>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav material-chrome">
+      <div class="wrap nav-row">
+        <a href="/" class="wordmark">RunningCost</a>
+        <div class="nav-end">
+        <nav class="nav-links" aria-label="Main">
+          {navLinks.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
         </nav>
+        <button class="icon-button theme-switch" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode">
+          <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path></svg>
+          <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg>
+        </button>
+        <button class="icon-button menu-button" type="button" popovertarget="menu" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 7h16M2 13h16"></path></svg>
+        </button>
+        </div>
       </div>
     </header>
+    <nav class="menu" id="menu" popover aria-label="Menu">
+      <a href="/#appliances">Appliances</a>
+      <ul class="facts">
+        {appliances.map((a) => <li style="padding:0;border:0"><a href={`/cost-to-run/${a.slug}/`}>{a.name}</a></li>)}
+      </ul>
+      <a href="/electricity-rates/">Electricity rates</a>
+      <a href="/methodology/">How we calculate</a>
+    </nav>
+    <div class="nav-spacer"></div>
 
-    <main style={`max-width:${maxw}; margin:0 auto; padding:8px 20px 56px;`}>
+    <main id="main">
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="cols" style={`max-width:${maxw};`}>
-        <div>
-          <a href="/" class="brand" style="margin-bottom:10px;">
-            <span class="brand-mark">R</span><span>RunningCost</span>
-          </a>
-          <p style="color:var(--color-ink-faint); font-size:13px; max-width:34ch;">
-            Region-accurate appliance running costs from published electricity rates,
-            refreshed monthly.
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-cols">
+          <div>
+            <h2>Cost to run</h2>
+            <ul class="two-col">
+              {appliances.map((a) => <li><a href={`/cost-to-run/${a.slug}/`}>{a.name}</a></li>)}
+            </ul>
+          </div>
+          <div>
+            <h2>Electricity rates</h2>
+            <ul>
+              <li><a href="/electricity-rates/">United States, by state</a></li>
+              <li><a href="/electricity-rates/united-kingdom/">United Kingdom</a></li>
+              <li><a href="/electricity-rates/canada/">Canada</a></li>
+              <li><a href="/electricity-rates/australia/">Australia</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>About</h2>
+            <ul>
+              <li><a href="/methodology/">How we calculate</a></li>
+              <li><a href="/privacy/">Privacy and disclosure</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <p>
+            Figures are estimates from typical wattages and published electricity prices. Fixed charges on
+            your bill can add to them. Your cost depends on your model, your use and your tariff.
           </p>
+          <p>© {lastChecked.slice(0, 4)} RunningCost</p>
         </div>
-        <div>
-          <h3 class="fcol">Popular appliances</h3>
-          {
-            appliances.slice(0, 5).map((a) => (
-              <a class="flink" href={`/cost-to-run/${a.slug}/`}>{a.name}</a>
-            ))
-          }
-        </div>
-        <div>
-          <h3 class="fcol">Markets</h3>
-          <a class="flink" href="/cost-to-run/dehumidifier/">United States</a>
-          <a class="flink" href="/uk/cost-to-run/dehumidifier/">United Kingdom</a>
-          <a class="flink" href="/ca/cost-to-run/dehumidifier/">Canada</a>
-          <a class="flink" href="/au/cost-to-run/dehumidifier/">Australia</a>
-        </div>
-        <div>
-          <h3 class="fcol">About</h3>
-          <a class="flink" href="/methodology/">Methodology</a>
-          <a class="flink" href="/privacy/">Privacy & disclosure</a>
-        </div>
-      </div>
-      <div class="legal" style={`max-width:${maxw};`}>
-        <p>
-          Figures are estimates based on typical wattages and published regional rates
-          (EIA, Ofgem, AER). Your actual cost depends on your specific model and tariff.
-          As an Amazon Associate we may earn from qualifying purchases.
-        </p>
-        <p>© {new Date().getFullYear()} RunningCost</p>
       </div>
     </footer>
+    <script>
+      // In-page links should close the phone menu.
+      const menu = document.getElementById('menu');
+      menu?.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) menu.hidePopover?.();
+      });
 
-    <style>
-      .site-header {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        background: color-mix(in srgb, var(--color-paper) 88%, transparent);
-        backdrop-filter: saturate(1.4) blur(8px);
-        border-bottom: 1px solid var(--color-hairline);
-      }
-      .bar {
-        margin: 0 auto;
-        padding: 12px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        font-weight: 700;
-        font-size: 18px;
-        color: var(--color-ink);
-        text-decoration: none;
-      }
-      .brand-mark {
-        display: inline-flex;
-        width: 30px;
-        height: 30px;
-        align-items: center;
-        justify-content: center;
-        background: var(--color-emerald);
-        color: #fff;
-        border-radius: 9px;
-        font-weight: 700;
-      }
-      .nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
-      .nav > a { color: var(--color-ink-soft); text-decoration: none; }
-      .nav > a:hover { color: var(--color-ink); }
-      .menu { position: relative; }
-      .menu summary {
-        list-style: none;
-        cursor: pointer;
-        color: var(--color-ink-soft);
-      }
-      .menu summary::-webkit-details-marker { display: none; }
-      .menu[open] summary { color: var(--color-ink); }
-      .menu-panel {
-        position: absolute;
-        top: 28px;
-        left: -12px;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 200px;
-        padding: 8px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-hairline);
-        border-radius: var(--radius-clay-sm);
-        box-shadow: var(--clay-shadow);
-      }
-      .menu-panel a {
-        padding: 7px 10px;
-        border-radius: 8px;
-        color: var(--color-ink);
-        text-decoration: none;
-        font-size: 14px;
-      }
-      .menu-panel a:hover { background: var(--color-paper); }
-
-      .site-footer { border-top: 1px solid var(--color-hairline); margin-top: 32px; }
-      .cols {
-        margin: 0 auto;
-        padding: 36px 20px 8px;
-        display: grid;
-        grid-template-columns: 1.6fr 1fr 1fr 1fr;
-        gap: 28px;
-      }
-      .fcol { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--color-ink); }
-      .flink {
-        display: block;
-        font-size: 13px;
-        color: var(--color-ink-soft);
-        text-decoration: none;
-        padding: 3px 0;
-      }
-      .flink:hover { color: var(--color-emerald-strong); }
-      .legal {
-        margin: 0 auto;
-        padding: 16px 20px 56px;
-        color: var(--color-ink-faint);
-        font-size: 12px;
-        line-height: 1.7;
-        display: flex;
-        justify-content: space-between;
-        gap: 24px;
-        flex-wrap: wrap;
-      }
-      @media (max-width: 680px) {
-        .cols { grid-template-columns: 1fr 1fr; }
-        .nav { gap: 14px; font-size: 14px; }
-      }
-    </style>
+      // Light or dark. The site follows the device until someone picks the
+      // other one, and picking the device's own theme goes back to following it.
+      const root = document.documentElement;
+      const themeSwitch = document.getElementById('theme')!;
+      const device = matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : device.matches);
+      const sync = () => {
+        themeSwitch.setAttribute('aria-checked', String(isDark()));
+        document
+          .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+          .forEach((m) => (m.content = (root.dataset.theme ? isDark() : m.media.includes('dark')) ? '#000000' : '#ffffff'));
+      };
+      themeSwitch.addEventListener('click', () => {
+        const dark = !isDark();
+        if (dark === device.matches) delete root.dataset.theme;
+        else root.dataset.theme = dark ? 'dark' : 'light';
+        try {
+          if (root.dataset.theme) localStorage.setItem('theme', root.dataset.theme);
+          else localStorage.removeItem('theme');
+        } catch {
+          // Private browsing can refuse storage; the choice still holds for this page.
+        }
+        sync();
+      });
+      device.addEventListener('change', sync);
+      sync();
+    </script>
   </body>
 </html>

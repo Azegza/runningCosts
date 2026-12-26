@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import type { Rate } from '../data/schema';
+import { appliances } from '../data/load';
+import { applianceCost } from '../lib/page';
+import { canonicalPath } from '../lib/urls';
+import { formatMoney } from '../lib/calc';
+import { photoFor } from '../lib/photos';
+
+/** All appliances in one region, most expensive first. */
+interface Props {
+  rate: Rate;
+}
+const { rate } = Astro.props;
+const rows = appliances
+  .map((a) => ({ a, month: applianceCost(a, rate).costPerMonth }))
+  .sort((x, y) => y.month - x.month);
+const max = rows[0].month;
+---
+
+<ol class="bars">
+  {
+    rows.map(({ a, month }) => (
+      <li>
+        <a class="bar-row with-photo" href={canonicalPath(a.slug, rate)}>
+          {/* The name is right beside it, so the thumbnail is decorative. */}
+          <Image class="thumb" src={photoFor(a.slug)!} alt="" width={56} height={56} densities={[1, 2, 3]} format="webp" />
+          <span class="bar-name">{a.name}</span>
+          <span class="bar-track"><span class="bar-fill" style={`--w:${((month / max) * 100).toFixed(1)}%`} /></span>
+          <span class="bar-value">{formatMoney(month, rate.currency)}</span>
+        </a>
+      </li>
+    ))
+  }
+</ol>

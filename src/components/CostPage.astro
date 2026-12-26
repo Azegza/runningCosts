@@ -1,52 +1,97 @@
 ---
-import Base from '../layouts/Base.astro';
+import Base, { type Alternate } from '../layouts/Base.astro';
 import Calculator from './Calculator.tsx';
-import CostTable from './CostTable.astro';
 import Faq from './Faq.astro';
 import Sources from './Sources.astro';
 import AffiliateBlock from './AffiliateBlock.astro';
-import RegionSwitcher from './RegionSwitcher.astro';
-import type { Appliance, Rate, ProductSet } from '../data/schema';
-import { costPageMeta, rateUnit, canonicalPath, isKwhBased } from '../lib/page';
+import Breadcrumbs from './Breadcrumbs.astro';
+import AppliancePhoto from './AppliancePhoto.astro';
+import StateMap from './StateMap.astro';
+import type { Appliance, Rate } from '../data/schema';
+import { computeCost, costFromDailyKwh, formatMoney } from '../lib/calc';
+import { applianceCost, costFaqs, costPageMeta, isKwhBased, rateUnit, usageText, versusUs } from '../lib/page';
+import { canonicalPath } from '../lib/urls';
+import { cheapestState, dearestState, rateRank, regionPath, statesByRate } from '../lib/regions';
+import { noun, ordinal, placeName, rateText, runPhrase, withArticle } from '../lib/text';
 import { applianceCopy } from '../content/appliance-copy';
 import { breadcrumbLd, faqLd, type Crumb } from '../lib/seo';
-import { getAppliance, rates as allMarketRates } from '../data/load';
+import { getAppliance, getProducts, nationalRate, rates } from '../data/load';
 
 interface Props {
   appliance: Appliance;
   rate: Rate;
-  products?: ProductSet;
-  allRates: Rate[];
 }
-const { appliance, rate, products, allRates } = Astro.props;
+const { appliance, rate } = Astro.props;
+const site = Astro.site?.href ?? 'https://runningcost.com/';
+const us = nationalRate('us')!;
 const meta = costPageMeta(appliance, rate);
 const copy = applianceCopy[appliance.slug];
-const site = Astro.site?.href ?? 'https://runningcost.com/';
-const regionLabel = rate.region === 'united-states' ? 'the US' : rate.regionName;
-
-const faqs = copy
-  ? copy.faqs({ name: appliance.name, watts: appliance.watts.typical, region: regionLabel })
-  : [];
+const products = getProducts(appliance.slug);
+const c = applianceCost(appliance, rate);
+const money = (n: number) => formatMoney(n, rate.currency);
+const place = placeName(rate);
+const kwh = isKwhBased(appliance);
+const isState = rate.country === 'us' && rate.region !== 'united-states';
+const isUs = rate.country === 'us';
 
 const crumbs: Crumb[] = [
   { name: 'Home', url: '/' },
-  { name: `Cost to run a ${appliance.name.toLowerCase()}`, url: canonicalPath(appliance.slug, allRates.find((r) => r.region === 'united-states') ?? rate) },
-  { name: rate.regionName, url: meta.canonical },
+  ...(rate.region === 'united-states'
+    ? [{ name: appliance.name, url: meta.canonical }]
+    : [
+        ...(isState ? [{ name: appliance.name, url: canonicalPath(appliance.slug, us) }] : []),
+        ...(isState ? [] : [{ name: rate.regionName, url: regionPath(rate) }]),
+        { name: isState ? rate.regionName : appliance.name, url: meta.canonical },
+      ]),
 ];
 
-const jsonLd = [breadcrumbLd(crumbs, site), faqLd(faqs)];
+const faqs = [...costFaqs(appliance, rate, us), ...(copy?.faqs ?? [])];
 
-// 2-3 related appliances for the internal-link loop.
-const related = appliance.related
-  .map((slug) => getAppliance(slug))
-  .filter((a): a is Appliance => Boolean(a));
+// National pages are the same page for different countries.
+const alternates: Alternate[] = isState
+  ? []
+  : [
+      { lang: 'en-us', path: canonicalPath(appliance.slug, us) },
+      { lang: 'en-gb', path: canonicalPath(appliance.slug, nationalRate('uk')!) },
+      { lang: 'en-ca', path: canonicalPath(appliance.slug, nationalRate('ca')!) },
+      { lang: 'en-au', path: canonicalPath(appliance.slug, nationalRate('au')!) },
+      { lang: 'x-default', path: canonicalPath(appliance.slug, us) },
+    ];
 
-// All regions the user can switch between inside the calculator (auto-fills rate).
-const heroLead = isKwhBased(appliance)
-  ? `A ${appliance.name.toLowerCase()} using about ${(appliance.kwhPerDayTypical as number).toFixed(1)} kWh/day in ${regionLabel} costs about`
-  : `A ${appliance.watts.typical} W ${appliance.name.toLowerCase()} in ${regionLabel} costs about`;
+// Usage table: daily energy for cycling appliances, hours for the rest.
+const base = kwh ? (appliance.kwhPerDayTypical as number) : appliance.hoursPerDayDefault;
+const steps = kwh
+  ? [0.5, 0.75, 1, 1.5, 2].map((f) => Number((base * f).toFixed(1)))
+  : [...new Set([1, 2, 4, 8, 12, 24, base])].sort((a, b) => a - b);
+const rows = steps.map((s) => ({
+  on: s === base,
+  label: kwh ? `${s} kWh a day` : `${s} ${s === 1 ? 'hour' : 'hours'} a day`,
+  ...(kwh
+    ? costFromDailyKwh(s, rate.kwhRate)
+    : computeCost({ watts: appliance.watts.typical, hoursPerDay: s, kwhRate: rate.kwhRate })),
+}));
 
-const regionOptions = allMarketRates.map((r) => ({
+// State pages: this state against the extremes and the average.
+const compare = isState
+  ? [cheapestState, us, dearestState, rate]
+      .filter((r, i, all) => all.findIndex((x) => x.region === r.region) === i)
+      .sort((a, b) => a.kwhRate - b.kwhRate)
+      .map((r) => ({ r, month: applianceCost(appliance, r).costPerMonth }))
+  : [];
+const compareMax = Math.max(1, ...compare.map((x) => x.month));
+const rank = rateRank(rate.region);
+
+const related = appliance.related.map((s) => getAppliance(s)).filter((a): a is Appliance => Boolean(a));
+const amount = money(c.costPerMonth);
+/** "Label: detail" strings become a bold label with the detail under it. */
+const parts = (s: string) => {
+  const i = s.indexOf(': ');
+  if (i < 0) return { head: '', body: s };
+  const body = s.slice(i + 2);
+  return { head: s.slice(0, i), body: body[0].toUpperCase() + body.slice(1) };
+};
+
+const regionOptions = rates.map((r) => ({
   id: r.region,
   label: r.regionName,
   country: r.country,
@@ -56,77 +101,170 @@ const regionOptions = allMarketRates.map((r) => ({
 }));
 ---
 
-<Base title={meta.title} description={meta.description} canonical={meta.canonical} jsonLd={jsonLd}>
-  <nav style="font-size:13px; color:var(--color-ink-faint); margin:6px 0 12px;">
-    {
-      crumbs.map((c, i) => (
-        <span>
-          {i > 0 && <span style="opacity:.5"> / </span>}
-          {i < crumbs.length - 1 ? <a href={c.url}>{c.name}</a> : <span style="color:var(--color-ink-soft)">{c.name}</span>}
-        </span>
-      ))
-    }
-  </nav>
-
-  <h1 style="font-size:28px; font-weight:600; line-height:1.25; margin:0 0 16px;">{meta.h1}</h1>
-
-  <!-- Instant answer, above the fold (wins snippets / activation moment) -->
-  <div class="clay-card" style="padding:1.4rem 1.5rem; margin-bottom:1.25rem; background:var(--color-emerald-soft);">
-    <div style="font-size:14px; color:var(--color-emerald-strong); margin-bottom:4px;">
-      {heroLead}
+<Base
+  title={meta.title}
+  description={meta.description}
+  canonical={meta.canonical}
+  jsonLd={[breadcrumbLd(crumbs, site), faqLd(faqs)]}
+  alternates={alternates}
+  photo={appliance}
+  ogImage={appliance.slug}
+>
+  <div class="wrap page-top" style="padding-bottom: clamp(56px, 7vw, 96px)">
+    <Breadcrumbs crumbs={crumbs} />
+    <div class="answer">
+      <div>
+        <h1 class="title">{meta.h1}</h1>
+        <p>
+          <span class:list={['big', { long: amount.length > 7 }]}>{amount}</span>
+          <span class="big-unit">a month</span>
+        </p>
+        <p class="answer-text">
+          That is <strong>{money(c.costPerDay)} a day</strong> or <strong>{money(c.costPerYear)} a year</strong> for {usageText(appliance)}.
+          {isState && ` Electricity in ${place} is ${versusUs(rate, us)} the US average.`}
+        </p>
+        <Sources rate={rate} />
+      </div>
+      <Calculator
+        client:visible
+        wattsDefault={appliance.watts.typical}
+        wattsMin={appliance.watts.min}
+        wattsMax={appliance.watts.max}
+        hoursDefault={appliance.hoursPerDayDefault}
+        kwhPerDayDefault={appliance.kwhPerDayTypical}
+        regions={regionOptions}
+        defaultRegionId={rate.region}
+      />
     </div>
-    <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
-      <span class="tnum" style="font-size:42px; font-weight:600; color:var(--color-emerald-strong); line-height:1;">{meta.heroAmount}</span>
-      <span style="font-size:16px; color:var(--color-emerald-strong);">per month</span>
-    </div>
-    <div style="font-size:13px; color:var(--color-ink-soft); margin-top:8px;">{meta.heroSub}</div>
   </div>
 
-  <Calculator
-    client:visible
-    wattsDefault={appliance.watts.typical}
-    wattsMin={appliance.watts.min}
-    wattsMax={appliance.watts.max}
-    hoursDefault={appliance.hoursPerDayDefault}
-    kwhPerDayDefault={appliance.kwhPerDayTypical}
-    regions={regionOptions}
-    defaultRegionId={rate.region}
-  />
-
-  <CostTable appliance={appliance} rate={rate} />
-
-  <Sources rate={rate} wattsMin={appliance.watts.min} wattsMax={appliance.watts.max} />
-
   {
-    copy && (
-      <section style="margin:1.5rem 0;">
-        <h2 style="font-size:18px; font-weight:600; margin:0 0 10px;">What drives the cost of running a {appliance.name.toLowerCase()}</h2>
-        <p style="color:var(--color-ink-soft); margin:0 0 12px;">{copy.context}</p>
-        <ul style="margin:0; padding-left:1.1rem; color:var(--color-ink-soft);">
-          {copy.drivers.map((d) => <li style="margin-bottom:6px;">{d}</li>)}
-        </ul>
-      </section>
-    )
-  }
-
-  {copy && <AffiliateBlock products={products} reduce={copy.reduce} applianceName={appliance.name} />}
-
-  <RegionSwitcher appliance={appliance} allRates={allRates} current={rate} />
-
-  {
-    related.length > 0 && (
-      <section style="margin:1.5rem 0;">
-        <h2 style="font-size:16px; font-weight:600; margin:0 0 10px;">Related appliances</h2>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          {related.map((r) => (
-            <a href={`/cost-to-run/${r.slug}/`} class="clay-card-sm" style="padding:7px 13px; font-size:13px; text-decoration:none; color:var(--color-ink);">
-              {r.name}
-            </a>
-          ))}
+    isState && (
+      <section class="section alt">
+        <div class="wrap">
+          <h2 class="heading">How {place} compares</h2>
+          <p class="intro">
+            {rank === 1
+              ? `${place} has the cheapest home electricity in the country,`
+              : rank === statesByRate.length
+                ? `${place} has the most expensive home electricity in the country,`
+                : `${place} has the ${ordinal(rank)} cheapest home electricity of the 50 states and DC,`}{' '}
+            at {rateText(rate)} per kWh. <a href={regionPath(rate)}>See every appliance in {place}</a>
+          </p>
+          <ul class="bars section-body">
+            {compare.map(({ r, month }) => (
+              <li>
+                <div class:list={['bar-row', { quiet: r.region !== rate.region }]}>
+                  <span class="bar-name">{r.region === 'united-states' ? 'US average' : r.regionName}</span>
+                  <span class="bar-track"><span class="bar-fill" style={`--w:${((month / compareMax) * 100).toFixed(1)}%`} /></span>
+                  <span class="bar-value">{money(month)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     )
   }
 
-  <Faq qas={faqs} />
+  <section class:list={['section', { alt: !isState }]}>
+    <div class="wrap split">
+      <div>
+        <h2 class="heading">{kwh ? 'If yours uses more or less' : 'By hours of use'}</h2>
+        <p class="answer-text">
+          {kwh
+            ? `Size, age and settings change how much energy ${withArticle(noun(appliance))} uses. The highlighted row is a typical one.`
+            : `Based on ${appliance.watts.typical.toLocaleString('en-US')} W at ${rateText(rate)} per kWh. The highlighted row is typical use.`}
+        </p>
+      </div>
+      <div class="table-scroll">
+        <table class="table">
+          <caption class="vh">Cost to {runPhrase(appliance)} in {place} by daily use</caption>
+          <thead>
+            <tr><th scope="col">{kwh ? 'Energy' : 'Use'}</th><th scope="col">Day</th><th scope="col">Month</th><th scope="col">Year</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class:list={[{ on: r.on }]}>
+                <th scope="row">{r.label}</th>
+                <td>{money(r.costPerDay)}</td>
+                <td>{money(r.costPerMonth)}</td>
+                <td>{money(r.costPerYear)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {
+    copy && (
+      <section class:list={['section', { alt: isState }]}>
+        <div class="wrap">
+          <div class="photo-split">
+            <AppliancePhoto appliance={appliance} />
+            <div>
+              <h2 class="heading">What drives the cost</h2>
+              <p class="photo-text">{copy.context}</p>
+              <ul class="facts">
+                {copy.drivers.map(parts).map((d) => (
+                  <li>{d.head && <strong>{d.head}</strong>}<span class="muted">{d.body}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div class="split" style="margin-top: clamp(48px, 6vw, 80px)">
+            <h2 class="heading">How to cut it</h2>
+            <ul class="facts">{copy.reduce.map((r) => <li>{r}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    products && (
+      <section class:list={['section', { alt: !isState }]}>
+        <div class="wrap split">
+          <h2 class="heading">If you are buying</h2>
+          <AffiliateBlock products={products} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    isUs && (
+      <section class:list={['section', { alt: isState }]}>
+        <div class="wrap">
+          <h2 class="heading">Monthly cost in every state</h2>
+          <p class="intro">Same appliance, same use. Only the price of electricity changes.</p>
+          <div class="section-body"><StateMap appliance={appliance} current={rate.region} /></div>
+          <p class="elsewhere">
+            Also in <a href={canonicalPath(appliance.slug, nationalRate('uk')!)}>the UK</a>,{' '}
+            <a href={canonicalPath(appliance.slug, nationalRate('ca')!)}>Canada</a> and{' '}
+            <a href={canonicalPath(appliance.slug, nationalRate('au')!)}>Australia</a>.
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class:list={['section', { alt: rate.region === 'united-states' }]}>
+    <div class="wrap split">
+      <h2 class="heading">Questions</h2>
+      <Faq qas={faqs} />
+    </div>
+    <div class="wrap" style="margin-top: 56px">
+      <h2 class="subheading">Keep looking</h2>
+      <ul class="link-row" style="margin-top:12px">
+        {related.map((r) => <li><a href={canonicalPath(r.slug, rate)}>{r.name} in {place}</a></li>)}
+        <li><a href={`/how-many-watts/${appliance.slug}/`}>{appliance.name} wattage</a></li>
+        <li><a href={`/power-consumption/${appliance.slug}/`}>{appliance.name} power consumption</a></li>
+        <li><a href={regionPath(rate)}>Electricity rates in {place}</a></li>
+        {!isUs && <li><a href={canonicalPath(appliance.slug, us)}>{appliance.name} in the US</a></li>}
+      </ul>
+    </div>
+  </section>
 </Base>

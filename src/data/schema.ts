@@ -34,8 +34,8 @@ export const wattageRangeSchema = z
 
 const climateTag = z.enum(['humid', 'dry', 'hot', 'cold', 'temperate', 'all']);
 
+/** Credit for the photo at src/assets/appliances/<slug>.jpg. */
 const imageSchema = z.object({
-  url: httpsUrl,
   alt: z.string().min(2).max(160),
   credit: z.string().min(1).max(120),
   license: z.string().min(2).max(60),
@@ -75,7 +75,7 @@ export const applianceSchema = z
     related: z.array(slug).max(8).default([]),
     /** Key into products.json; optional — affiliate is additive (B3 graceful). */
     productKey: slug.optional(),
-    /** Optional license-safe image (Wikimedia/Openverse), or null. */
+    /** Credit and description of the photo; the file is matched by slug. */
     image: imageSchema.nullable().optional(),
   })
   // kWh-sanity gate (A2): the implied daily energy must be physically plausible,

@@ -1,56 +1,83 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { appliances, nationalRate } from '../../../data/load';
 import { formatMoney } from '../../../lib/calc';
-import { applianceCost } from '../../../lib/page';
+import { applianceCost, usageText } from '../../../lib/page';
+import { noun, runPhrase, withArticle } from '../../../lib/text';
+import { applianceCopy } from '../../../content/appliance-copy';
 import { breadcrumbLd, type Crumb } from '../../../lib/seo';
 
 export function getStaticPaths() {
-  return appliances.map((appliance) => ({
-    params: { appliance: appliance.slug },
-    props: { appliance },
-  }));
+  return appliances.map((appliance) => ({ params: { appliance: appliance.slug }, props: { appliance } }));
 }
 
 const { appliance } = Astro.props;
-const a = appliance.name.toLowerCase();
+const n = withArticle(noun(appliance));
+const N = n[0].toUpperCase() + n.slice(1);
 const site = Astro.site?.href ?? 'https://runningcost.com/';
 const canonical = `/power-consumption/${appliance.slug}/`;
 const us = nationalRate('us')!;
 const c = applianceCost(appliance, us);
-const kwhDay = c.kwhPerDay;
+const yearly = Math.round(c.kwhPerYear).toLocaleString('en-US');
+const copy = applianceCopy[appliance.slug];
+const ranked = appliances
+  .map((a) => ({ a, kwh: applianceCost(a, us).kwhPerMonth }))
+  .sort((x, y) => y.kwh - x.kwh);
 const crumbs: Crumb[] = [
   { name: 'Home', url: '/' },
-  { name: `${appliance.name} power consumption`, url: canonical },
+  { name: appliance.name, url: `/cost-to-run/${appliance.slug}/` },
+  { name: 'Power consumption', url: canonical },
 ];
-const jsonLd = [breadcrumbLd(crumbs, site)];
 ---
 
 <Base
-  title={`${appliance.name} power consumption: kWh, amps and watts | RunningCost`}
-  description={`A ${a} uses about ${kwhDay.toFixed(2)} kWh per day at ${appliance.hoursPerDayDefault} hours of use. See power consumption in watts, amps and kWh.`}
+  title={`${appliance.name} Power Consumption: ${c.kwhPerMonth.toFixed(0)} kWh a month`}
+  description={`${N} uses about ${c.kwhPerDay.toFixed(1)} kWh a day, ${c.kwhPerMonth.toFixed(0)} kWh a month and ${yearly} kWh a year. See how that compares with other appliances.`}
   canonical={canonical}
-  jsonLd={jsonLd}
+  jsonLd={[breadcrumbLd(crumbs, site)]}
+  ogImage={appliance.slug}
 >
-  <h1 style="font-size:28px; font-weight:600; line-height:1.25; margin:6px 0 16px;">
-    {appliance.name} power consumption
-  </h1>
-
-  <div class="clay-card-sm" style="padding:1.1rem 1.25rem; margin-bottom:1.25rem;">
-    <table style="width:100%; border-collapse:collapse; font-size:14px;">
-      <tbody>
-        <tr style="border-bottom:1px solid var(--color-hairline);"><td style="padding:8px 4px; color:var(--color-ink-soft);">Typical power draw</td><td class="tnum" style="text-align:right; padding:8px 4px;">{appliance.watts.typical} W</td></tr>
-        <tr style="border-bottom:1px solid var(--color-hairline);"><td style="padding:8px 4px; color:var(--color-ink-soft);">Energy per day ({appliance.hoursPerDayDefault} h)</td><td class="tnum" style="text-align:right; padding:8px 4px;">{kwhDay.toFixed(2)} kWh</td></tr>
-        <tr style="border-bottom:1px solid var(--color-hairline);"><td style="padding:8px 4px; color:var(--color-ink-soft);">Energy per month</td><td class="tnum" style="text-align:right; padding:8px 4px;">{c.kwhPerMonth.toFixed(0)} kWh</td></tr>
-        <tr style="border-bottom:1px solid var(--color-hairline);"><td style="padding:8px 4px; color:var(--color-ink-soft);">Energy per year</td><td class="tnum" style="text-align:right; padding:8px 4px;">{c.kwhPerYear.toFixed(0)} kWh</td></tr>
-        <tr><td style="padding:8px 4px; color:var(--color-ink-soft);">Cost per month (US avg)</td><td class="tnum" style="text-align:right; padding:8px 4px;">{formatMoney(c.costPerMonth, 'USD')}</td></tr>
-      </tbody>
-    </table>
+  <div class="wrap page-top" style="padding-bottom: clamp(56px, 7vw, 96px)">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1 class="title">{appliance.name} power consumption</h1>
+    <p>
+      <span class="big">{c.kwhPerMonth.toFixed(0)}</span>
+      <span class="big-unit">kWh a month</span>
+    </p>
+    <p class="answer-text">
+      That is <strong>{c.kwhPerDay.toFixed(1)} kWh a day</strong> or <strong>{yearly} kWh a year</strong>{appliance.kwhPerDayTypical ? '' : `, for ${usageText(appliance)}`}.
+      At the average US price it adds {formatMoney(c.costPerMonth, 'USD')} to a monthly bill.
+    </p>
+    <p class="more"><a href={`/cost-to-run/${appliance.slug}/`}>See what it costs to {runPhrase(appliance)} in your state</a></p>
   </div>
 
-  <p style="color:var(--color-ink-soft);">
-    <a href={`/cost-to-run/${appliance.slug}/`}>See the full cost to run a {a} by region →</a>
-    {' · '}
-    <a href={`/how-many-watts/${appliance.slug}/`}>How many watts does a {a} use?</a>
-  </p>
+  <section class="section alt">
+    <div class="wrap">
+      <h2 class="heading">Compared with other appliances</h2>
+      <p class="intro">Energy used in a month of typical use.</p>
+      <ol class="bars section-body">
+        {ranked.map(({ a, kwh }) => (
+          <li>
+            <a class:list={['bar-row', { quiet: a.slug !== appliance.slug }]} href={`/power-consumption/${a.slug}/`} aria-current={a.slug === appliance.slug ? 'page' : undefined}>
+              <span class="bar-name">{a.name}</span>
+              <span class="bar-track"><span class="bar-fill" style={`--w:${((kwh / ranked[0].kwh) * 100).toFixed(1)}%`} /></span>
+              <span class="bar-value">{kwh.toFixed(0)} kWh</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {
+    copy && (
+      <section class="section">
+        <div class="wrap split">
+          <h2 class="heading">How to use less</h2>
+          <ul class="facts">{copy.reduce.map((r) => <li>{r}</li>)}</ul>
+        </div>
+      </section>
+    )
+  }
 </Base>
