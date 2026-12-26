@@ -1,0 +1,19 @@
+---
+import CostPage from '../../../components/CostPage.astro';
+import { appliances, nationalRate, ratesForCountry, getProducts } from '../../../data/load';
+
+// US national hub page for each appliance.
+export function getStaticPaths() {
+  const us = nationalRate('us');
+  if (!us) throw new Error('[build] missing US national rate');
+  return appliances.map((appliance) => ({
+    params: { appliance: appliance.slug },
+    props: { appliance, rate: us },
+  }));
+}
+
+const { appliance, rate } = Astro.props;
+const allRates = ratesForCountry('us');
+---
+
+<CostPage appliance={appliance} rate={rate} products={getProducts(appliance.slug)} allRates={allRates} />

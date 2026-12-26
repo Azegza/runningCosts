@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import Calculator from './Calculator.tsx';
+import CostTable from './CostTable.astro';
+import Faq from './Faq.astro';
+import Sources from './Sources.astro';
+import AffiliateBlock from './AffiliateBlock.astro';
+import RegionSwitcher from './RegionSwitcher.astro';
+import type { Appliance, Rate, ProductSet } from '../data/schema';
+import { costPageMeta, rateUnit, canonicalPath, isKwhBased } from '../lib/page';
+import { applianceCopy } from '../content/appliance-copy';
+import { breadcrumbLd, faqLd, type Crumb } from '../lib/seo';
+import { getAppliance, rates as allMarketRates } from '../data/load';
+
+interface Props {
+  appliance: Appliance;
+  rate: Rate;
+  products?: ProductSet;
+  allRates: Rate[];
+}
+const { appliance, rate, products, allRates } = Astro.props;
+const meta = costPageMeta(appliance, rate);
+const copy = applianceCopy[appliance.slug];
+const site = Astro.site?.href ?? 'https://runningcost.com/';
+const regionLabel = rate.region === 'united-states' ? 'the US' : rate.regionName;
+
+const faqs = copy
+  ? copy.faqs({ name: appliance.name, watts: appliance.watts.typical, region: regionLabel })
+  : [];
+
+const crumbs: Crumb[] = [
+  { name: 'Home', url: '/' },
+  { name: `Cost to run a ${appliance.name.toLowerCase()}`, url: canonicalPath(appliance.slug, allRates.find((r) => r.region === 'united-states') ?? rate) },
+  { name: rate.regionName, url: meta.canonical },
+];
+
+const jsonLd = [breadcrumbLd(crumbs, site), faqLd(faqs)];
+
+// 2-3 related appliances for the internal-link loop.
+const related = appliance.related
+  .map((slug) => getAppliance(slug))
+  .filter((a): a is Appliance => Boolean(a));
+
+// All regions the user can switch between inside the calculator (auto-fills rate).
+const heroLead = isKwhBased(appliance)
+  ? `A ${appliance.name.toLowerCase()} using about ${(appliance.kwhPerDayTypical as number).toFixed(1)} kWh/day in ${regionLabel} costs about`
+  : `A ${appliance.watts.typical} W ${appliance.name.toLowerCase()} in ${regionLabel} costs about`;
+
+const regionOptions = allMarketRates.map((r) => ({
+  id: r.region,
+  label: r.regionName,
+  country: r.country,
+  kwhRate: r.kwhRate,
+  currency: r.currency,
+  unit: rateUnit(r.currency),
+}));
+---
+
+<Base title={meta.title} description={meta.description} canonical={meta.canonical} jsonLd={jsonLd}>
+  <nav style="font-size:13px; color:var(--color-ink-faint); margin:6px 0 12px;">
+    {
+      crumbs.map((c, i) => (
+        <span>
+          {i > 0 && <span style="opacity:.5"> / </span>}
+          {i < crumbs.length - 1 ? <a href={c.url}>{c.name}</a> : <span style="color:var(--color-ink-soft)">{c.name}</span>}
+        </span>
+      ))
+    }
+  </nav>
+
+  <h1 style="font-size:28px; font-weight:600; line-height:1.25; margin:0 0 16px;">{meta.h1}</h1>
+
+  <!-- Instant answer, above the fold (wins snippets / activation moment) -->
+  <div class="clay-card" style="padding:1.4rem 1.5rem; margin-bottom:1.25rem; background:var(--color-emerald-soft);">
+    <div style="font-size:14px; color:var(--color-emerald-strong); margin-bottom:4px;">
+      {heroLead}
+    </div>
+    <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+      <span class="tnum" style="font-size:42px; font-weight:600; color:var(--color-emerald-strong); line-height:1;">{meta.heroAmount}</span>
+      <span style="font-size:16px; color:var(--color-emerald-strong);">per month</span>
+    </div>
+    <div style="font-size:13px; color:var(--color-ink-soft); margin-top:8px;">{meta.heroSub}</div>
+  </div>
+
+  <Calculator
+    client:visible
+    wattsDefault={appliance.watts.typical}
+    wattsMin={appliance.watts.min}
+    wattsMax={appliance.watts.max}
+    hoursDefault={appliance.hoursPerDayDefault}
+    kwhPerDayDefault={appliance.kwhPerDayTypical}
+    regions={regionOptions}
+    defaultRegionId={rate.region}
+  />
+
+  <CostTable appliance={appliance} rate={rate} />
+
+  <Sources rate={rate} wattsMin={appliance.watts.min} wattsMax={appliance.watts.max} />
+
+  {
+    copy && (
+      <section style="margin:1.5rem 0;">
+        <h2 style="font-size:18px; font-weight:600; margin:0 0 10px;">What drives the cost of running a {appliance.name.toLowerCase()}</h2>
+        <p style="color:var(--color-ink-soft); margin:0 0 12px;">{copy.context}</p>
+        <ul style="margin:0; padding-left:1.1rem; color:var(--color-ink-soft);">
+          {copy.drivers.map((d) => <li style="margin-bottom:6px;">{d}</li>)}
+        </ul>
+      </section>
+    )
+  }
+
+  {copy && <AffiliateBlock products={products} reduce={copy.reduce} applianceName={appliance.name} />}
+
+  <RegionSwitcher appliance={appliance} allRates={allRates} current={rate} />
+
+  {
+    related.length > 0 && (
+      <section style="margin:1.5rem 0;">
+        <h2 style="font-size:16px; font-weight:600; margin:0 0 10px;">Related appliances</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          {related.map((r) => (
+            <a href={`/cost-to-run/${r.slug}/`} class="clay-card-sm" style="padding:7px 13px; font-size:13px; text-decoration:none; color:var(--color-ink);">
+              {r.name}
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <Faq qas={faqs} />
+</Base>

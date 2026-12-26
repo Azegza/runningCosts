@@ -1,0 +1,23 @@
+---
+import type { Rate } from '../data/schema';
+interface Props {
+  rate: Rate;
+  wattsMin: number;
+  wattsMax: number;
+}
+const { rate, wattsMin, wattsMax } = Astro.props;
+const updated = new Date(rate.lastUpdated).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+---
+
+<div
+  style="display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; font-size:12px; color:var(--color-ink-faint); border-top:1px solid var(--color-hairline); padding-top:12px; margin:18px 0;"
+>
+  <span>Rate source: <a href={rate.sourceUrl} rel="nofollow noopener">{rate.source}</a></span>
+  <span>Updated {updated}</span>
+  <span>Wattage range {wattsMin}–{wattsMax} W</span>
+  <a href="/methodology/">How we calculate this</a>
+</div>

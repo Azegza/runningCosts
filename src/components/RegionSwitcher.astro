@@ -1,0 +1,32 @@
+---
+import type { Appliance, Rate } from '../data/schema';
+import { canonicalPath } from '../lib/page';
+
+interface Props {
+  appliance: Appliance;
+  allRates: Rate[];
+  current: Rate;
+}
+const { appliance, allRates, current } = Astro.props;
+// Same appliance in other regions — internal-link / session-depth loop (Phase 3).
+const others = allRates.filter((r) => r.region !== current.region);
+---
+
+<section style="margin:1.5rem 0;">
+  <h2 style="font-size:16px; font-weight:600; margin:0 0 10px;">
+    Cost in other regions
+  </h2>
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    {
+      others.map((r) => (
+        <a
+          href={canonicalPath(appliance.slug, r)}
+          class="clay-card-sm"
+          style="padding:7px 13px; font-size:13px; text-decoration:none; color:var(--color-ink);"
+        >
+          {r.regionName}
+        </a>
+      ))
+    }
+  </div>
+</section>

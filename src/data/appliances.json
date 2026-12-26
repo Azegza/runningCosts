@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "dehumidifier",
+    "name": "Dehumidifier",
+    "namePlural": "dehumidifiers",
+    "category": "climate",
+    "watts": { "min": 300, "typical": 500, "max": 900 },
+    "hoursPerDayDefault": 10,
+    "climateRelevance": ["humid"],
+    "related": ["air-conditioner", "space-heater"],
+    "productKey": "dehumidifier"
+  },
+  {
+    "slug": "space-heater",
+    "name": "Space heater",
+    "namePlural": "space heaters",
+    "category": "climate",
+    "watts": { "min": 750, "typical": 1500, "max": 1500 },
+    "hoursPerDayDefault": 5,
+    "climateRelevance": ["cold"],
+    "related": ["electric-fireplace", "dehumidifier"],
+    "productKey": "space-heater"
+  },
+  {
+    "slug": "electric-fireplace",
+    "name": "Electric fireplace",
+    "namePlural": "electric fireplaces",
+    "category": "climate",
+    "watts": { "min": 750, "typical": 1400, "max": 1500 },
+    "hoursPerDayDefault": 5,
+    "climateRelevance": ["cold"],
+    "related": ["space-heater", "dehumidifier"],
+    "productKey": "electric-fireplace"
+  },
+  {
+    "slug": "air-conditioner",
+    "name": "Air conditioner",
+    "namePlural": "air conditioners",
+    "category": "climate",
+    "watts": { "min": 500, "typical": 1100, "max": 1500 },
+    "hoursPerDayDefault": 8,
+    "climateRelevance": ["hot", "humid"],
+    "related": ["dehumidifier", "space-heater"],
+    "productKey": "air-conditioner"
+  },
+  {
+    "slug": "refrigerator",
+    "name": "Refrigerator",
+    "namePlural": "refrigerators",
+    "category": "kitchen",
+    "watts": { "min": 100, "typical": 150, "max": 400 },
+    "hoursPerDayDefault": 8,
+    "kwhPerDayTypical": 1.3,
+    "climateRelevance": ["all"],
+    "related": ["freezer", "mini-fridge"],
+    "productKey": "refrigerator"
+  },
+  {
+    "slug": "mini-fridge",
+    "name": "Mini fridge",
+    "namePlural": "mini fridges",
+    "category": "kitchen",
+    "watts": { "min": 50, "typical": 75, "max": 100 },
+    "hoursPerDayDefault": 8,
+    "kwhPerDayTypical": 0.7,
+    "climateRelevance": ["all"],
+    "related": ["refrigerator", "freezer"],
+    "productKey": "mini-fridge"
+  },
+  {
+    "slug": "freezer",
+    "name": "Freezer",
+    "namePlural": "freezers",
+    "category": "kitchen",
+    "watts": { "min": 100, "typical": 150, "max": 400 },
+    "hoursPerDayDefault": 8,
+    "kwhPerDayTypical": 1.2,
+    "climateRelevance": ["all"],
+    "related": ["refrigerator", "mini-fridge"],
+    "productKey": "freezer"
+  },
+  {
+    "slug": "tumble-dryer",
+    "name": "Tumble dryer",
+    "namePlural": "tumble dryers",
+    "category": "laundry",
+    "watts": { "min": 1800, "typical": 3000, "max": 5000 },
+    "hoursPerDayDefault": 1.5,
+    "climateRelevance": ["all"],
+    "related": ["dehumidifier"],
+    "productKey": "tumble-dryer"
+  },
+  {
+    "slug": "hot-tub",
+    "name": "Hot tub",
+    "namePlural": "hot tubs",
+    "category": "water",
+    "watts": { "min": 1000, "typical": 1500, "max": 6000 },
+    "hoursPerDayDefault": 8,
+    "kwhPerDayTypical": 5.5,
+    "climateRelevance": ["cold", "temperate"],
+    "related": ["pool-pump"],
+    "productKey": "hot-tub"
+  },
+  {
+    "slug": "pool-pump",
+    "name": "Pool pump",
+    "namePlural": "pool pumps",
+    "category": "outdoor",
+    "watts": { "min": 750, "typical": 1100, "max": 1800 },
+    "hoursPerDayDefault": 8,
+    "climateRelevance": ["hot", "temperate"],
+    "related": ["hot-tub"],
+    "productKey": "pool-pump"
+  },
+  {
+    "slug": "ev-charging",
+    "name": "EV home charging",
+    "namePlural": "EV home chargers",
+    "category": "ev",
+    "watts": { "min": 1400, "typical": 7200, "max": 11000 },
+    "hoursPerDayDefault": 3,
+    "kwhPerDayTypical": 10,
+    "climateRelevance": ["all"],
+    "related": [],
+    "productKey": "ev-charging"
+  }
+]

@@ -1,0 +1,19 @@
+---
+import type { QA } from '../lib/seo';
+interface Props {
+  qas: QA[];
+}
+const { qas } = Astro.props;
+---
+
+<section style="margin: 1.75rem 0;">
+  <h2 style="font-size:18px; font-weight:600; margin:0 0 12px;">Frequently asked questions</h2>
+  {
+    qas.map((qa) => (
+      <details class="clay-card-sm" style="padding:0.9rem 1.15rem; margin-bottom:10px;">
+        <summary style="font-weight:500; cursor:pointer; list-style:none;">{qa.q}</summary>
+        <p style="margin:8px 0 0; color:var(--color-ink-soft);">{qa.a}</p>
+      </details>
+    ))
+  }
+</section>

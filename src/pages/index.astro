@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import HomeCalculator from '../components/HomeCalculator.tsx';
+import { appliances, nationalRate, rates as allMarketRates } from '../data/load';
+import { formatMoney } from '../lib/calc';
+import { applianceCost, rateUnit } from '../lib/page';
+import { faqLd } from '../lib/seo';
+
+const us = nationalRate('us')!;
+
+// Data for the hero calculator island.
+const heroAppliances = appliances.map((a) => ({
+  slug: a.slug,
+  name: a.name,
+  wattsTypical: a.watts.typical,
+  hoursPerDayDefault: a.hoursPerDayDefault,
+  kwhPerDayTypical: a.kwhPerDayTypical ?? null,
+}));
+const heroRegions = allMarketRates.map((r) => ({
+  id: r.region,
+  label: r.regionName,
+  country: r.country,
+  kwhRate: r.kwhRate,
+  currency: r.currency,
+  unit: rateUnit(r.currency),
+}));
+const usStatesAndCountries = [
+  { label: 'Texas', path: '/cost-to-run/dehumidifier/texas/' },
+  { label: 'California', path: '/cost-to-run/dehumidifier/california/' },
+  { label: 'New York', path: '/cost-to-run/dehumidifier/new-york/' },
+  { label: 'Florida', path: '/cost-to-run/dehumidifier/florida/' },
+  { label: 'Hawaii', path: '/cost-to-run/dehumidifier/hawaii/' },
+  { label: 'United Kingdom', path: '/uk/cost-to-run/dehumidifier/' },
+  { label: 'Canada', path: '/ca/cost-to-run/dehumidifier/' },
+  { label: 'Australia', path: '/au/cost-to-run/dehumidifier/' },
+];
+
+// Sample monthly cost (US national) for each appliance card.
+const cards = appliances.map((a) => {
+  const c = applianceCost(a, us);
+  return { a, monthly: formatMoney(c.costPerMonth, 'USD') };
+});
+
+const homeFaqs = [
+  {
+    q: 'How accurate are these running costs?',
+    a: 'Each figure uses a typical wattage for the appliance and the published residential electricity rate for your region, combined with the standard formula (watts ÷ 1000 × hours × rate). Your exact cost depends on your specific model and tariff, which is why every page includes a calculator to adjust the inputs.',
+  },
+  {
+    q: 'Where do the electricity rates come from?',
+    a: 'US rates come from the EIA (by state), UK rates from the Ofgem price cap, Canadian rates from provincial utilities, and Australian rates from the AER. Every page shows its source and the date it was last updated, and rates are refreshed monthly.',
+  },
+  {
+    q: 'Why does the cost differ so much by region?',
+    a: 'Electricity prices vary widely — from around 12¢/kWh in the cheapest US states to over 40¢ in Hawaii. The same appliance can cost two to three times as much to run depending on where you live, which is why we calculate costs per region rather than using a single national average.',
+  },
+];
+const jsonLd = [faqLd(homeFaqs)];
+---
+
+<Base
+  title="RunningCost — what does it cost to run your appliances?"
+  description="Instant, region-accurate running costs for everyday appliances, using published electricity rates from the EIA, Ofgem and AER. Calculate the cost for your state and your usage."
+  canonical="/"
+  jsonLd={jsonLd}
+  wide
+>
+  <!-- Hero: the calculator is the hook -->
+  <section style="padding:2rem 0 1rem;">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--color-emerald-strong); background:var(--color-emerald-soft); padding:5px 13px; border-radius:999px; margin-bottom:16px;">
+        <span aria-hidden="true">●</span> Updated monthly · EIA · Ofgem · AER
+      </div>
+      <h1 style="font-size:34px; font-weight:700; line-height:1.14; margin:0 auto 10px; max-width:20ch; letter-spacing:-0.02em;">
+        What does it cost to run your appliances?
+      </h1>
+      <p style="font-size:17px; color:var(--color-ink-soft); margin:0 auto; max-width:52ch;">
+        Region-accurate answers from published electricity rates — adjust for your home in one tap.
+      </p>
+    </div>
+
+    <HomeCalculator
+      client:load
+      appliances={heroAppliances}
+      regions={heroRegions}
+      defaultApplianceSlug="dehumidifier"
+      defaultRegionId="united-states"
+    />
+  </section>
+
+  <!-- Trust bar -->
+  <section style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:1.5rem 0 2.5rem;">
+    {
+      [
+        { n: `${appliances.length}+`, l: 'appliances costed' },
+        { n: '4', l: 'countries (US, UK, CA, AU)' },
+        { n: '50', l: 'US states (rolling out)' },
+        { n: 'Monthly', l: 'rate refresh' },
+      ].map((s) => (
+        <div class="clay-card-sm" style="padding:1rem 1.1rem; text-align:center;">
+          <div class="tnum" style="font-size:24px; font-weight:700; color:var(--color-emerald-strong);">{s.n}</div>
+          <div style="font-size:13px; color:var(--color-ink-soft);">{s.l}</div>
+        </div>
+      ))
+    }
+  </section>
+
+  <!-- Appliances -->
+  <section id="appliances" style="scroll-margin-top:72px;">
+    <h2 style="font-size:22px; font-weight:600; margin:0 0 4px;">Cost to run common appliances</h2>
+    <p style="color:var(--color-ink-soft); margin:0 0 18px; font-size:15px;">
+      Typical monthly cost at the US average rate of {(us.kwhRate * 100).toFixed(1)}¢/kWh — tap any appliance for your region.
+    </p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;">
+      {
+        cards.map(({ a, monthly }) => (
+          <a
+            href={`/cost-to-run/${a.slug}/`}
+            class="clay-card"
+            style="padding:1.15rem 1.25rem; text-decoration:none; color:var(--color-ink); display:flex; flex-direction:column; gap:6px;"
+          >
+            <div style="font-weight:600; font-size:16px;">{a.name}</div>
+            <div style="font-size:13px; color:var(--color-ink-soft);">
+              {a.kwhPerDayTypical ? `~${a.kwhPerDayTypical} kWh/day` : `${a.watts.min}–${a.watts.max} W · ~${a.hoursPerDayDefault} h/day`}
+            </div>
+            <div style="margin-top:6px; display:flex; align-items:baseline; gap:6px;">
+              <span class="tnum" style="font-size:22px; font-weight:600; color:var(--color-emerald-strong);">{monthly}</span>
+              <span style="font-size:13px; color:var(--color-ink-faint);">/ month avg</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section style="margin:3rem 0 2rem;">
+    <h2 style="font-size:22px; font-weight:600; margin:0 0 18px;">How it works</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;">
+      {
+        [
+          { i: '1', t: 'Pick your appliance', d: 'Choose from common household appliances, each with a real typical wattage range.' },
+          { i: '2', t: 'We use your real rate', d: 'Costs are pinned to the published electricity rate for your state or country — not a national average.' },
+          { i: '3', t: 'Adjust to your usage', d: 'Drag the sliders for hours, wattage and rate to get a number that matches your home exactly.' },
+        ].map((s) => (
+          <div class="clay-card-sm" style="padding:1.2rem 1.3rem;">
+            <div style="display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; background:var(--color-emerald-soft); color:var(--color-emerald-strong); border-radius:9px; font-weight:700; margin-bottom:10px;">{s.i}</div>
+            <div style="font-weight:600; margin-bottom:5px;">{s.t}</div>
+            <div style="font-size:14px; color:var(--color-ink-soft);">{s.d}</div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Regions -->
+  <section id="regions" style="margin:2.5rem 0; scroll-margin-top:72px;">
+    <h2 style="font-size:22px; font-weight:600; margin:0 0 4px;">Costs by region</h2>
+    <p style="color:var(--color-ink-soft); margin:0 0 16px; font-size:15px;">
+      The same appliance can cost two to three times as much depending on where you live.
+    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:9px;">
+      {
+        usStatesAndCountries.map((r) => (
+          <a href={r.path} class="clay-card-sm" style="padding:8px 15px; font-size:14px; text-decoration:none; color:var(--color-ink);">
+            {r.label}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Credibility -->
+  <section class="clay-card" style="padding:1.5rem 1.75rem; margin:2.5rem 0; background:var(--color-emerald-soft);">
+    <h2 style="font-size:18px; font-weight:600; margin:0 0 8px; color:var(--color-emerald-strong);">Why you can trust these numbers</h2>
+    <p style="color:var(--color-ink-soft); margin:0; max-width:62ch;">
+      Every cost uses one transparent formula and a published, citable electricity rate —
+      shown with its source and last-updated date on every page. We use honest wattage
+      ranges rather than a single made-up figure, and refresh rates monthly so the numbers
+      never go stale. <a href="/methodology/">Read the full methodology →</a>
+    </p>
+  </section>
+
+  <!-- FAQ -->
+  <section style="margin:2.5rem 0;">
+    <h2 style="font-size:22px; font-weight:600; margin:0 0 14px;">Common questions</h2>
+    {
+      homeFaqs.map((qa) => (
+        <details class="clay-card-sm" style="padding:0.95rem 1.2rem; margin-bottom:10px;">
+          <summary style="font-weight:500; cursor:pointer; list-style:none;">{qa.q}</summary>
+          <p style="margin:8px 0 0; color:var(--color-ink-soft);">{qa.a}</p>
+        </details>
+      ))
+    }
+  </section>
+</Base>

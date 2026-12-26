@@ -1,0 +1,219 @@
+---
+import '../styles/global.css';
+import { appliances } from '../data/load';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  jsonLd?: unknown[];
+  wide?: boolean;
+}
+const { title, description, canonical, jsonLd = [], wide = false } = Astro.props;
+const site = Astro.site?.href ?? 'https://runningcost.com/';
+const canonicalUrl = new URL(canonical, site).href;
+const maxw = wide ? '1040px' : '820px';
+const navAppliances = appliances.slice(0, 6);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="RunningCost" />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    />
+
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="bar" style={`max-width:${maxw};`}>
+        <a href="/" class="brand">
+          <span class="brand-mark">R</span>
+          <span>RunningCost</span>
+        </a>
+        <nav class="nav">
+          <details class="menu">
+            <summary>Appliances</summary>
+            <div class="menu-panel">
+              {
+                navAppliances.map((a) => (
+                  <a href={`/cost-to-run/${a.slug}/`}>{a.name}</a>
+                ))
+              }
+              <a href="/#appliances" style="font-weight:500;">All appliances →</a>
+            </div>
+          </details>
+          <a href="/#regions">Regions</a>
+          <a href="/methodology/">How we calculate</a>
+        </nav>
+      </div>
+    </header>
+
+    <main style={`max-width:${maxw}; margin:0 auto; padding:8px 20px 56px;`}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="cols" style={`max-width:${maxw};`}>
+        <div>
+          <a href="/" class="brand" style="margin-bottom:10px;">
+            <span class="brand-mark">R</span><span>RunningCost</span>
+          </a>
+          <p style="color:var(--color-ink-faint); font-size:13px; max-width:34ch;">
+            Region-accurate appliance running costs from published electricity rates,
+            refreshed monthly.
+          </p>
+        </div>
+        <div>
+          <h3 class="fcol">Popular appliances</h3>
+          {
+            appliances.slice(0, 5).map((a) => (
+              <a class="flink" href={`/cost-to-run/${a.slug}/`}>{a.name}</a>
+            ))
+          }
+        </div>
+        <div>
+          <h3 class="fcol">Markets</h3>
+          <a class="flink" href="/cost-to-run/dehumidifier/">United States</a>
+          <a class="flink" href="/uk/cost-to-run/dehumidifier/">United Kingdom</a>
+          <a class="flink" href="/ca/cost-to-run/dehumidifier/">Canada</a>
+          <a class="flink" href="/au/cost-to-run/dehumidifier/">Australia</a>
+        </div>
+        <div>
+          <h3 class="fcol">About</h3>
+          <a class="flink" href="/methodology/">Methodology</a>
+          <a class="flink" href="/privacy/">Privacy & disclosure</a>
+        </div>
+      </div>
+      <div class="legal" style={`max-width:${maxw};`}>
+        <p>
+          Figures are estimates based on typical wattages and published regional rates
+          (EIA, Ofgem, AER). Your actual cost depends on your specific model and tariff.
+          As an Amazon Associate we may earn from qualifying purchases.
+        </p>
+        <p>© {new Date().getFullYear()} RunningCost</p>
+      </div>
+    </footer>
+
+    <style>
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+        backdrop-filter: saturate(1.4) blur(8px);
+        border-bottom: 1px solid var(--color-hairline);
+      }
+      .bar {
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 700;
+        font-size: 18px;
+        color: var(--color-ink);
+        text-decoration: none;
+      }
+      .brand-mark {
+        display: inline-flex;
+        width: 30px;
+        height: 30px;
+        align-items: center;
+        justify-content: center;
+        background: var(--color-emerald);
+        color: #fff;
+        border-radius: 9px;
+        font-weight: 700;
+      }
+      .nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+      .nav > a { color: var(--color-ink-soft); text-decoration: none; }
+      .nav > a:hover { color: var(--color-ink); }
+      .menu { position: relative; }
+      .menu summary {
+        list-style: none;
+        cursor: pointer;
+        color: var(--color-ink-soft);
+      }
+      .menu summary::-webkit-details-marker { display: none; }
+      .menu[open] summary { color: var(--color-ink); }
+      .menu-panel {
+        position: absolute;
+        top: 28px;
+        left: -12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 200px;
+        padding: 8px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-hairline);
+        border-radius: var(--radius-clay-sm);
+        box-shadow: var(--clay-shadow);
+      }
+      .menu-panel a {
+        padding: 7px 10px;
+        border-radius: 8px;
+        color: var(--color-ink);
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .menu-panel a:hover { background: var(--color-paper); }
+
+      .site-footer { border-top: 1px solid var(--color-hairline); margin-top: 32px; }
+      .cols {
+        margin: 0 auto;
+        padding: 36px 20px 8px;
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 1fr 1fr;
+        gap: 28px;
+      }
+      .fcol { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--color-ink); }
+      .flink {
+        display: block;
+        font-size: 13px;
+        color: var(--color-ink-soft);
+        text-decoration: none;
+        padding: 3px 0;
+      }
+      .flink:hover { color: var(--color-emerald-strong); }
+      .legal {
+        margin: 0 auto;
+        padding: 16px 20px 56px;
+        color: var(--color-ink-faint);
+        font-size: 12px;
+        line-height: 1.7;
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 680px) {
+        .cols { grid-template-columns: 1fr 1fr; }
+        .nav { gap: 14px; font-size: 14px; }
+      }
+    </style>
+  </body>
+</html>

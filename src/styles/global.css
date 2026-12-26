@@ -1,0 +1,76 @@
+/*
+  RunningCost — "gentle claymorphism" design system.
+  Warm paper + ink, deep emerald accent, soft layered depth, large radii,
+  tabular numerals. Restrained on purpose: tactile but trustworthy (YMYL).
+  All visual decisions are tokens so the softness can be dialed up/down.
+  Plain CSS by choice — no utility framework (lean, CWV-first).
+*/
+:root {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Warm paper neutrals */
+  --color-paper: #f4f1ea;
+  --color-surface: #faf8f3;
+  --color-ink: #1c1b17;
+  --color-ink-soft: #5f5e57;
+  --color-ink-faint: #635f56;
+  --color-hairline: #e4dfd3;
+
+  /* Emerald accent (money + energy + "on") */
+  --color-emerald: #0e7a5f;
+  --color-emerald-strong: #0a5c47;
+  --color-emerald-soft: #e3f1ec;
+
+  /* Amber — reserved for "reduce cost" / affiliate moments only */
+  --color-amber: #a86810;
+  --color-amber-soft: #f7eed9;
+
+  /* Firmer radii — tactile, not bubbly (trust over toy). */
+  --radius-clay: 16px;
+  --radius-clay-sm: 11px;
+
+  /* Restrained clay: subtle layered depth, not puffy. Cards also carry a faint
+     hairline border so data reads crisp and credible (YMYL trust). */
+  --clay-border: 1px solid var(--color-hairline);
+  --clay-shadow: 4px 5px 12px rgba(70, 60, 40, 0.07), -4px -4px 9px rgba(255, 255, 255, 0.55);
+  --clay-shadow-sm: 2px 2px 6px rgba(70, 60, 40, 0.06), -2px -2px 5px rgba(255, 255, 255, 0.5);
+  --clay-inset: inset 2px 2px 5px rgba(70, 60, 40, 0.07), inset -2px -2px 5px rgba(255, 255, 255, 0.5);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body { margin: 0; line-height: 1.7; }
+
+h1, h2, h3 { color: var(--color-ink); }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+.clay-card {
+  background: var(--color-surface);
+  border: var(--clay-border);
+  border-radius: var(--radius-clay);
+  box-shadow: var(--clay-shadow);
+}
+.clay-card-sm {
+  background: var(--color-surface);
+  border: var(--clay-border);
+  border-radius: var(--radius-clay-sm);
+  box-shadow: var(--clay-shadow-sm);
+}
+.clay-inset {
+  background: var(--color-paper);
+  border-radius: var(--radius-clay-sm);
+  box-shadow: var(--clay-inset);
+}
+
+a { color: var(--color-emerald-strong); text-underline-offset: 2px; }
+
+input[type='range'] { accent-color: var(--color-emerald); }

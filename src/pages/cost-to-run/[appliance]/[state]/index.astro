@@ -1,0 +1,20 @@
+---
+import CostPage from '../../../../components/CostPage.astro';
+import { appliances, usStates, ratesForCountry, getProducts } from '../../../../data/load';
+
+// US per-state pages: appliance × state matrix.
+export function getStaticPaths() {
+  const states = usStates();
+  return appliances.flatMap((appliance) =>
+    states.map((rate) => ({
+      params: { appliance: appliance.slug, state: rate.region },
+      props: { appliance, rate },
+    })),
+  );
+}
+
+const { appliance, rate } = Astro.props;
+const allRates = ratesForCountry('us');
+---
+
+<CostPage appliance={appliance} rate={rate} products={getProducts(appliance.slug)} allRates={allRates} />

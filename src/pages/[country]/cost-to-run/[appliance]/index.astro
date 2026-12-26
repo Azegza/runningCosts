@@ -1,0 +1,22 @@
+---
+import CostPage from '../../../../components/CostPage.astro';
+import { appliances, nationalRate, getProducts } from '../../../../data/load';
+import type { Rate } from '../../../../data/schema';
+
+// National pages for UK / CA / AU.
+export function getStaticPaths() {
+  const countries: Rate['country'][] = ['uk', 'ca', 'au'];
+  return countries.flatMap((country) => {
+    const rate = nationalRate(country);
+    if (!rate) return [];
+    return appliances.map((appliance) => ({
+      params: { country, appliance: appliance.slug },
+      props: { appliance, rate, allRates: [rate] },
+    }));
+  });
+}
+
+const { appliance, rate, allRates } = Astro.props;
+---
+
+<CostPage appliance={appliance} rate={rate} products={getProducts(appliance.slug)} allRates={allRates} />
