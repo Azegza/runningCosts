@@ -1,34 +1,57 @@
 ---
 import Base from '../layouts/Base.astro';
+import { nationalRate } from '../data/load';
+import { lastChecked } from '../lib/regions';
+import { longDate, monthYear } from '../lib/text';
+
+const us = nationalRate('us')!;
+const uk = nationalRate('uk')!;
+const ca = nationalRate('ca')!;
+const au = nationalRate('au')!;
 ---
 
 <Base
-  title="How we calculate running costs | RunningCost"
-  description="Our methodology: how RunningCost estimates appliance running costs using typical wattage ranges and published regional electricity rates."
+  title="How We Calculate Appliance Running Costs | RunningCost"
+  description="The formula, the electricity price sources and the assumptions behind every running cost on this site, including what the figures leave out."
   canonical="/methodology/"
 >
-  <h1 style="font-size:28px; font-weight:600; margin:6px 0 16px;">How we calculate running costs</h1>
-  <div style="color:var(--color-ink-soft); max-width:60ch;">
-    <p>Every cost on RunningCost uses one formula:</p>
-    <p class="clay-inset" style="padding:0.9rem 1.1rem; color:var(--color-ink); font-weight:500;">
-      cost = (watts ÷ 1000) × hours per day × price per kWh
-    </p>
-    <p>
-      <strong>Wattage</strong> is given as a typical figure within a real min–max range,
-      cross-referenced from public sources such as US DOE / Energy Star typical-wattage
-      tables and manufacturer spec sheets. We store the number, not anyone’s prose.
-    </p>
-    <p>
-      <strong>Electricity rates</strong> come from published, authoritative sources —
-      EIA (US, by state), Ofgem (UK price cap), provincial utilities (Canada) and the
-      AER (Australia) — and are refreshed monthly. Each page shows its source and the
-      date it was last updated.
-    </p>
-    <p>
-      Monthly figures use the average month length (365 ÷ 12 days) so that the monthly
-      figure multiplied by twelve always equals the yearly figure. Your actual cost
-      depends on your specific model, how long you run it, and your tariff — use the
-      calculator on each page to match your own situation.
-    </p>
+  <div class="wrap page-top" style="padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(64px, 8vw, 112px)">
+    <h1 class="title">How we calculate</h1>
+    <p class="intro">Power, multiplied by time, multiplied by price. Here is where each of those comes from, and what they leave out.</p>
+    <div class="prose section-body">
+      <h2 style="margin-top:0">The formula</h2>
+      <p>Cost a day = watts ÷ 1,000 × hours of use × price per kWh.</p>
+      <p>
+        A month is 365 ÷ 12 days, so twelve monthly figures always add up to the yearly one.
+      </p>
+
+      <h2>Appliances that switch themselves on and off</h2>
+      <p>
+        Refrigerators, freezers, hot tubs and EV chargers do not draw their rated power all day. For those we start from
+        typical energy use per day in kWh and multiply it by the price. The page tells you when it does this.
+      </p>
+
+      <h2>Wattage</h2>
+      <p>
+        Each appliance has a typical figure inside a minimum and maximum range, because models differ a lot. The typical
+        figure is an assumption, not a measurement of yours. Enter the number from your rating label for a closer answer.
+      </p>
+
+      <h2>Electricity prices</h2>
+      <p>All prices were last checked on {longDate(lastChecked)}.</p>
+      <ul>
+        <li><strong>United States:</strong> average home price by state for {monthYear(us.sourceAsOf)}, from the <a href={us.sourceUrl} rel="noopener">EIA Electric Power Monthly</a>.</li>
+        <li><strong>United Kingdom:</strong> the <a href={uk.sourceUrl} rel="noopener">Ofgem price cap</a> unit rate for direct debit customers, January to March 2027, averaged across England, Scotland and Wales. Electricity carries no VAT in this period.</li>
+        <li><strong>Canada:</strong> our average of the 12 Canadian cities in <a href={ca.sourceUrl} rel="noopener">Hydro-Québec’s price comparison</a> for {monthYear(ca.sourceAsOf)}, before tax. Prices range from about 8¢ in Montréal to 23¢ in Calgary, so use your own rate if you can.</li>
+        <li><strong>Australia:</strong> our average of the flat-rate usage charge in the five network areas covered by the <a href={au.sourceUrl} rel="noopener">AER Default Market Offer</a> for 2026–27, including GST.</li>
+      </ul>
+
+      <h2>What is not included</h2>
+      <p>
+        UK and Australian figures leave out the daily standing or supply charge, because you pay it whether or not the
+        appliance is on. US and Canadian averages are total revenue or bill divided by energy used, so they include some
+        fixed charges. Time-of-use tariffs are not modelled.
+      </p>
+    </div>
   </div>
 </Base>

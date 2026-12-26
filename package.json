@@ -18,6 +18,7 @@
     "@astrojs/mdx": "^5.0.6",
     "@astrojs/react": "^5.0.5",
     "@astrojs/sitemap": "^3.7.2",
+    "@fontsource-variable/geist": "^6.0.0",
     "@jdevalk/astro-seo-graph": "^2.0.0",
     "@nanostores/react": "^1.1.0",
     "astro": "^6.3.3",

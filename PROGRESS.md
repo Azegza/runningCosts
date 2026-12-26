@@ -2,7 +2,7 @@
 
 > Living tracker. Updated at each phase gate. This file is the source of truth for where the build stands — resume from here, don't re-derive from memory.
 
-_Last updated: 2026-06-18_  ·  _Current phase: 8 Security audit (next) — pilot pages build & render_  ·  _Progress: 7/19 phases_
+_Last updated: 2026-12-26_  ·  _Current phase: 8 Security audit (next) — pilot pages build & render_  ·  _Progress: 7/19 phases_
 
 ## Project State
 - **Idea:** Programmatic SEO content site answering "what does it cost to run [appliance]?" with region-accurate, pre-calculated numbers + an interactive slider. Monetized by AdSense + affiliate (NOT a SaaS — no auth/subscriptions/dashboards).
@@ -76,6 +76,10 @@ Notes: blended 4-market RPM ~$6–14 (UK/CA/AU run 40–70% of US). Quick-answer
 
 ## Decision log
 _Append-only. One line per significant decision, newest at top._
+- 2026-12-26 — Redesign: replaced "gentle claymorphism" with an Apple-style system (tokens.css + global.css, self-hosted Geist, one blue accent, light and dark). Home headline sentence is the calculator; US state tile map links every state.
+- 2026-12-26 — SEO: added /electricity-rates/ and one page per region (55 URLs), hreflang between country pages, per-page answers with that page's own numbers, WebPage/WebSite/Organization data, robots.txt, sitemap lastmod, share images, 404. The matrix is now 686 pages, well past the ~11-page M0 pilot: decide what to submit before launch.
+- 2026-12-26 — Rates refreshed by hand: EIA October 2026, Ofgem January to March 2027, AER DMO 2026–27 (mean of 5 networks), Canada = mean of 12 cities in Hydro-Québec's April 2025 comparison (the old 14¢ could not be traced to its source). rates:refresh is still a skeleton, so the 60-day build gate trips again on 2027-02-25.
+- 2026-12-26 — Removed placeholder ASINs: affiliate links and the Amazon disclosure only render for products with a real ASIN or URL.
 - 2026-06-18 — Calculator upgraded: in-tool region selector (auto-fills rate+currency for any of 9 regions), editable+typeable wattage (slider + number input up to 15000W), rate-help text. Deferred: multi-device comparison calculator → M5 (/compare template); "match real device models to wattage" → Tier 2 (affiliate angle).
 - 2026-06-18 — Expanded to full Tier-1 roster (11 appliances) with REAL wattage data + genuine per-appliance copy (non-thin). Built professional home page (sticky nav, hero, trust bar, appliance cards w/ live costs, how-it-works, regions, credibility, FAQ schema, 4-col footer). 124 pages build clean. Kept states at 5 pilot states (helpful-content discipline — no 50-state explosion yet).
 - 2026-06-18 — Frontend design: "gentle claymorphism" (soft depth + rounded, restrained for YMYL trust), deep emerald accent + amber for affiliate, Inter humanist sans, tabular numerals. Plain CSS (dropped Tailwind — unused, was breaking the build via Vite version clash; leaner/faster).

@@ -1,64 +1,34 @@
 ---
 import type { ProductSet } from '../data/schema';
 
+/** Buying advice. Links and the Amazon disclosure appear only once a product
+ *  in products.json has a real ASIN or URL. */
 interface Props {
-  products?: ProductSet;
-  reduce: string[];
-  applianceName: string;
+  products: ProductSet;
 }
-const { products, reduce, applianceName } = Astro.props;
-
-// Affiliate is additive (THREAT-MODEL B3 graceful degrade): if there are no
-// curated products we still render the genuine "how to reduce" advice.
-const picks = products
-  ? [products.efficientPick, products.smartPlug, products.energyMonitor].filter(
-      (p): p is NonNullable<typeof p> => Boolean(p),
-    )
-  : [];
+const { products } = Astro.props;
 
 const TAG = 'runningcost-20'; // single source of truth for the affiliate tag (B3)
-const amazonUrl = (asin?: string, url?: string) =>
-  url ?? (asin ? `https://www.amazon.com/dp/${asin}?tag=${TAG}` : undefined);
+const picks = [products.efficientPick, products.smartPlug, products.energyMonitor]
+  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  .map((p) => ({ ...p, href: p.url ?? (p.asin ? `https://www.amazon.com/dp/${p.asin}?tag=${TAG}` : undefined) }));
+const hasLinks = picks.some((p) => p.href);
 ---
 
-<section
-  class="clay-card"
-  style="padding:1.25rem 1.4rem; margin:1.5rem 0; background:var(--color-amber-soft);"
->
-  <h2 style="font-size:18px; font-weight:600; margin:0 0 10px; color:var(--color-amber);">
-    How to cut this cost
-  </h2>
-  <ul style="margin:0 0 4px; padding-left:1.1rem; color:var(--color-ink-soft);">
-    {reduce.map((r) => <li style="margin-bottom:6px;">{r}</li>)}
-  </ul>
-
+<ul class="facts">
   {
-    picks.length > 0 && (
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-top:14px;">
-        {picks.map((p) => {
-          const href = amazonUrl(p.asin, p.url);
-          return (
-            <div class="clay-card-sm" style="padding:0.95rem 1.1rem; background:var(--color-surface);">
-              <div style="font-weight:500; font-size:14px; margin-bottom:4px;">{p.name}</div>
-              <div style="font-size:13px; color:var(--color-ink-soft); line-height:1.55;">{p.why}</div>
-              {href && (
-                <a
-                  href={href}
-                  rel="sponsored nofollow noopener noreferrer"
-                  target="_blank"
-                  style="display:inline-block; margin-top:8px; font-size:13px; font-weight:500;"
-                >
-                  Check price →
-                </a>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    )
+    picks.map((p) => (
+      <li>
+        <strong>{p.name}</strong>
+        <span class="muted">{p.why}</span>
+        {p.href && (
+          <>
+            {' '}
+            <a href={p.href} rel="sponsored nofollow noopener noreferrer" target="_blank">Check price</a>
+          </>
+        )}
+      </li>
+    ))
   }
-  <p style="font-size:11px; color:var(--color-ink-faint); margin:12px 0 0;">
-    As an Amazon Associate we may earn from qualifying purchases. This doesn’t affect the
-    {' '}{applianceName.toLowerCase()} running-cost figures above.
-  </p>
-</section>
+</ul>
+{hasLinks && <p class="note">As an Amazon Associate we may earn from qualifying purchases. This never changes the figures above.</p>}

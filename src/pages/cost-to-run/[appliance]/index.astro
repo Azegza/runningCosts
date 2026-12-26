@@ -1,6 +1,6 @@
 ---
 import CostPage from '../../../components/CostPage.astro';
-import { appliances, nationalRate, ratesForCountry, getProducts } from '../../../data/load';
+import { appliances, nationalRate } from '../../../data/load';
 
 // US national hub page for each appliance.
 export function getStaticPaths() {
@@ -13,7 +13,6 @@ export function getStaticPaths() {
 }
 
 const { appliance, rate } = Astro.props;
-const allRates = ratesForCountry('us');
 ---
 
-<CostPage appliance={appliance} rate={rate} products={getProducts(appliance.slug)} allRates={allRates} />
+<CostPage appliance={appliance} rate={rate} />

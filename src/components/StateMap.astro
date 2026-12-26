@@ -1,0 +1,49 @@
+---
+import type { Appliance } from '../data/schema';
+import { statesByRate, STATE_TILES, RATE_BANDS, rateStep, regionPath } from '../lib/regions';
+import { applianceCost } from '../lib/page';
+import { canonicalPath } from '../lib/urls';
+import { formatMoney } from '../lib/calc';
+import { rateText } from '../lib/text';
+
+/** Every US state as a tile, coloured by electricity price. With an appliance it
+ *  shows and links to that appliance's monthly cost, otherwise the price itself. */
+interface Props {
+  appliance?: Appliance;
+  current?: string;
+}
+const { appliance, current } = Astro.props;
+const byName = [...statesByRate].sort((a, b) => a.regionName.localeCompare(b.regionName));
+const cents = (n: number) => `${Math.round(n * 100)}¢`;
+const legend = [
+  `Under ${cents(RATE_BANDS[0])}`,
+  ...RATE_BANDS.slice(1).map((b, i) => `${cents(RATE_BANDS[i])} to ${cents(b)}`),
+  `Over ${cents(RATE_BANDS[RATE_BANDS.length - 1])} per kWh`,
+];
+const short = (n: number) => (n < 10 ? formatMoney(n, 'USD') : `$${Math.round(n)}`);
+---
+
+<ul class="map">
+  {
+    byName.map((r, i) => {
+      const t = STATE_TILES[r.region];
+      return (
+        <li style={`--c:${t.col + 1};--r:${t.row + 1};--o:${i}`}>
+          <a
+            class={`s${rateStep(r.kwhRate)}`}
+            href={appliance ? canonicalPath(appliance.slug, r) : regionPath(r)}
+            aria-label={`${r.regionName}: ${appliance ? `${formatMoney(applianceCost(appliance, r).costPerMonth, 'USD')} a month` : `${rateText(r)} per kWh`}`}
+            aria-current={r.region === current ? 'page' : undefined}
+          >
+            <span class="abbr">{t.abbr}</span>
+            <span class="full">{r.regionName}</span>
+            <span class="val">{appliance ? short(applianceCost(appliance, r).costPerMonth) : `${(r.kwhRate * 100).toFixed(1)}¢`}</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+<ul class="legend note" aria-label="Electricity price per kWh">
+  {legend.map((l, i) => <li class={`s${i + 1}`}><i />{l}</li>)}
+</ul>

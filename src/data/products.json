@@ -1,54 +1,111 @@
 [
   {
     "appliance": "dehumidifier",
-    "efficientPick": { "name": "Energy Star 50-pint dehumidifier", "asin": "B0DEHUM001", "why": "Energy Star units pull 15–30% fewer watts than non-rated 50-pint models." },
-    "smartPlug": { "name": "Smart plug with energy monitoring", "asin": "B0SMART001", "why": "Runs the unit only during humid hours and meters its real draw." },
-    "energyMonitor": { "name": "Plug-in electricity usage monitor", "asin": "B0MONITOR1", "why": "Measures your unit’s exact wattage at the wall." }
+    "efficientPick": {
+      "name": "Energy Star 50-pint dehumidifier",
+      "why": "Energy Star units pull 15–30% fewer watts than non-rated 50-pint models."
+    },
+    "smartPlug": {
+      "name": "Smart plug with energy monitoring",
+      "why": "Runs the unit only during humid hours and meters its real draw."
+    },
+    "energyMonitor": {
+      "name": "Plug-in electricity usage monitor",
+      "why": "Measures your unit’s exact wattage at the wall."
+    }
   },
   {
     "appliance": "space-heater",
-    "efficientPick": { "name": "Thermostatic ceramic space heater", "asin": "B0HEATER01", "why": "A built-in thermostat cuts runtime versus a constant-on heater." },
-    "smartPlug": { "name": "Smart plug with scheduling", "asin": "B0SMART001", "why": "Schedules the heater around when you’re actually home." }
+    "efficientPick": {
+      "name": "Thermostatic ceramic space heater",
+      "why": "A built-in thermostat cuts runtime versus a constant-on heater."
+    },
+    "smartPlug": {
+      "name": "Smart plug with scheduling",
+      "why": "Schedules the heater around when you’re actually home."
+    }
   },
   {
     "appliance": "electric-fireplace",
-    "efficientPick": { "name": "Electric fireplace with thermostat", "asin": "B0FIRE0001", "why": "Lets you run the flame effect without the costly heating element." },
-    "energyMonitor": { "name": "Plug-in electricity usage monitor", "asin": "B0MONITOR1", "why": "Shows the difference between flame-only and heat-on draw." }
+    "efficientPick": {
+      "name": "Electric fireplace with thermostat",
+      "why": "Lets you run the flame effect without the costly heating element."
+    },
+    "energyMonitor": {
+      "name": "Plug-in electricity usage monitor",
+      "why": "Shows the difference between flame-only and heat-on draw."
+    }
   },
   {
     "appliance": "air-conditioner",
-    "efficientPick": { "name": "High-SEER window air conditioner", "asin": "B0WINAC001", "why": "Higher-rated units deliver the same cooling for fewer watts." },
-    "smartPlug": { "name": "Smart plug with scheduling", "asin": "B0SMART001", "why": "Avoids cooling an empty home all day." }
+    "efficientPick": {
+      "name": "High-SEER window air conditioner",
+      "why": "Higher-rated units deliver the same cooling for fewer watts."
+    },
+    "smartPlug": {
+      "name": "Smart plug with scheduling",
+      "why": "Avoids cooling an empty home all day."
+    }
   },
   {
     "appliance": "refrigerator",
-    "efficientPick": { "name": "Energy Star refrigerator", "asin": "B0FRIDGE01", "why": "A modern rated fridge can use a fraction of a 15-year-old one." },
-    "energyMonitor": { "name": "Plug-in electricity usage monitor", "asin": "B0MONITOR1", "why": "Measures your fridge’s real average draw over a day." }
+    "efficientPick": {
+      "name": "Energy Star refrigerator",
+      "why": "A modern rated fridge can use a fraction of a 15-year-old one."
+    },
+    "energyMonitor": {
+      "name": "Plug-in electricity usage monitor",
+      "why": "Measures your fridge’s real average draw over a day."
+    }
   },
   {
     "appliance": "mini-fridge",
-    "efficientPick": { "name": "Energy Star mini fridge", "asin": "B0MINIFR01", "why": "Compact rated models keep the already-low running cost down." }
+    "efficientPick": {
+      "name": "Energy Star mini fridge",
+      "why": "Compact rated models keep the already-low running cost down."
+    }
   },
   {
     "appliance": "freezer",
-    "efficientPick": { "name": "Energy Star chest freezer", "asin": "B0FREEZE01", "why": "Chest freezers lose less cold air than upright models." }
+    "efficientPick": {
+      "name": "Energy Star chest freezer",
+      "why": "Chest freezers lose less cold air than upright models."
+    }
   },
   {
     "appliance": "tumble-dryer",
-    "efficientPick": { "name": "Heat-pump tumble dryer", "asin": "B0DRYER001", "why": "Heat-pump dryers can roughly halve the energy per load." }
+    "efficientPick": {
+      "name": "Heat-pump tumble dryer",
+      "why": "Heat-pump dryers can roughly halve the energy per load."
+    }
   },
   {
     "appliance": "hot-tub",
-    "efficientPick": { "name": "Insulated thermal hot tub cover", "asin": "B0HOTTUB01", "why": "Most of a hot tub’s cost is heat loss — a good cover cuts it directly." },
-    "energyMonitor": { "name": "240V energy monitor", "asin": "B0EMPORIA1", "why": "Tracks what the heater and pump actually consume." }
+    "efficientPick": {
+      "name": "Insulated thermal hot tub cover",
+      "why": "Most of a hot tub’s cost is heat loss. A good cover cuts it directly."
+    },
+    "energyMonitor": {
+      "name": "240V energy monitor",
+      "why": "Tracks what the heater and pump actually consume."
+    }
   },
   {
     "appliance": "pool-pump",
-    "efficientPick": { "name": "Variable-speed pool pump", "asin": "B0POOLPM01", "why": "Variable-speed pumps use dramatically less than single-speed." }
+    "efficientPick": {
+      "name": "Variable-speed pool pump",
+      "why": "Variable-speed pumps use dramatically less than single-speed."
+    }
   },
   {
     "appliance": "ev-charging",
-    "efficientPick": { "name": "Smart Level 2 EV charger", "asin": "B0EVCHRG01", "why": "Scheduled charging automatically targets the cheapest overnight hours." },
-    "energyMonitor": { "name": "Whole-home energy monitor", "asin": "B0EMPORIA1", "why": "Separates EV charging from the rest of your usage." }
+    "efficientPick": {
+      "name": "Smart Level 2 EV charger",
+      "why": "Scheduled charging automatically targets the cheapest overnight hours."
+    },
+    "energyMonitor": {
+      "name": "Whole-home energy monitor",
+      "why": "Separates EV charging from the rest of your usage."
+    }
   }
 ]
