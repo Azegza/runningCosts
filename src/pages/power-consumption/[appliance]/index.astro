@@ -46,7 +46,7 @@ const crumbs: Crumb[] = [
       <span class="big-unit">kWh a month</span>
     </p>
     <p class="answer-text">
-      That is <strong>{c.kwhPerDay.toFixed(1)} kWh a day</strong> or <strong>{yearly} kWh a year</strong>, for {usageText(appliance)}.
+      That is <strong>{c.kwhPerDay.toFixed(1)} kWh a day</strong> or <strong>{yearly} kWh a year</strong>{appliance.kwhPerDayTypical ? '' : `, for ${usageText(appliance)}`}.
       At the average US price it adds {formatMoney(c.costPerMonth, 'USD')} to a monthly bill.
     </p>
     <p class="more"><a href={`/cost-to-run/${appliance.slug}/`}>See what it costs to {runPhrase(appliance)} in your state</a></p>

@@ -70,7 +70,7 @@ const rows = [w.min, w.typical, w.max].filter((x, i, all) => all.indexOf(x) === 
         <table class="table">
           <caption class="vh">{appliance.name} watts, amps and energy per hour</caption>
           <thead>
-            <tr><th scope="col">Power</th><th scope="col">Amps at {volts} V</th><th scope="col">Amps at 230 V</th><th scope="col">kWh per hour</th></tr>
+            <tr><th scope="col">Power</th><th scope="col">Amps at {volts}&nbsp;V</th><th scope="col">Amps at 230&nbsp;V</th><th scope="col">kWh per hour</th></tr>
           </thead>
           <tbody>
             {rows.map((x) => (

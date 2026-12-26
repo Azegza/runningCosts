@@ -17,7 +17,7 @@ const byName = [...statesByRate].sort((a, b) => a.regionName.localeCompare(b.reg
 const cents = (n: number) => `${Math.round(n * 100)}¢`;
 const legend = [
   `Under ${cents(RATE_BANDS[0])}`,
-  ...RATE_BANDS.slice(1).map((b, i) => `${cents(RATE_BANDS[i])} to ${cents(b)}`),
+  ...RATE_BANDS.slice(1).map((b, i) => `${Math.round(RATE_BANDS[i] * 100)}–${cents(b)}`),
   `Over ${cents(RATE_BANDS[RATE_BANDS.length - 1])}`,
 ];
 const short = (n: number) => (n < 10 ? formatMoney(n, 'USD') : `$${Math.round(n)}`);
@@ -42,7 +42,6 @@ const short = (n: number) => (n < 10 ? formatMoney(n, 'USD') : `$${Math.round(n)
             aria-current={r.region === current ? 'page' : undefined}
           >
             <span class="abbr">{t.abbr}</span>
-            <span class="full">{r.regionName}</span>
             <span class="val">{appliance ? short(applianceCost(appliance, r).costPerMonth) : `${(r.kwhRate * 100).toFixed(1)}¢`}</span>
           </a>
         </li>
