@@ -5,6 +5,7 @@ import Faq from './Faq.astro';
 import Sources from './Sources.astro';
 import AffiliateBlock from './AffiliateBlock.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
+import AppliancePhoto from './AppliancePhoto.astro';
 import StateMap from './StateMap.astro';
 import type { Appliance, Rate } from '../data/schema';
 import { computeCost, costFromDailyKwh, formatMoney } from '../lib/calc';
@@ -106,6 +107,7 @@ const regionOptions = rates.map((r) => ({
   canonical={meta.canonical}
   jsonLd={[breadcrumbLd(crumbs, site), faqLd(faqs)]}
   alternates={alternates}
+  photo={appliance}
   ogImage={appliance.slug}
 >
   <div class="wrap page-top" style="padding-bottom: clamp(56px, 7vw, 96px)">
@@ -200,18 +202,21 @@ const regionOptions = rates.map((r) => ({
     copy && (
       <section class:list={['section', { alt: isState }]}>
         <div class="wrap">
-          <h2 class="heading">What drives the cost</h2>
-          <p class="intro">{copy.context}</p>
-          <div class="split section-body" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr))">
-            <ul class="facts">
-              {copy.drivers.map(parts).map((d) => (
-                <li>{d.head && <strong>{d.head}</strong>}<span class="muted">{d.body}</span></li>
-              ))}
-            </ul>
+          <div class="photo-split">
+            <AppliancePhoto appliance={appliance} />
             <div>
-              <h3 class="subheading" style="margin-bottom:16px">How to cut it</h3>
-              <ul class="facts">{copy.reduce.map((r) => <li>{r}</li>)}</ul>
+              <h2 class="heading">What drives the cost</h2>
+              <p class="photo-text">{copy.context}</p>
+              <ul class="facts">
+                {copy.drivers.map(parts).map((d) => (
+                  <li>{d.head && <strong>{d.head}</strong>}<span class="muted">{d.body}</span></li>
+                ))}
+              </ul>
             </div>
+          </div>
+          <div class="split" style="margin-top: clamp(48px, 6vw, 80px)">
+            <h2 class="heading">How to cut it</h2>
+            <ul class="facts">{copy.reduce.map((r) => <li>{r}</li>)}</ul>
           </div>
         </div>
       </section>

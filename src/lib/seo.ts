@@ -31,7 +31,17 @@ export function siteLd(site: string) {
   };
 }
 
-export function webPageLd(p: { url: string; name: string; description: string; dateModified: string }, site: string) {
+export interface PhotoLd {
+  url: string;
+  caption: string;
+  credit: string;
+  sourcePage: string;
+}
+
+export function webPageLd(
+  p: { url: string; name: string; description: string; dateModified: string; photo?: PhotoLd },
+  site: string,
+) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -43,6 +53,18 @@ export function webPageLd(p: { url: string; name: string; description: string; d
     inLanguage: 'en',
     isPartOf: { '@id': `${site}#website` },
     publisher: { '@id': `${site}#organization` },
+    ...(p.photo && {
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        contentUrl: p.photo.url,
+        caption: p.photo.caption,
+        creditText: `${p.photo.credit}, Unsplash`,
+        creator: { '@type': 'Person', name: p.photo.credit },
+        copyrightNotice: p.photo.credit,
+        license: 'https://unsplash.com/license',
+        acquireLicensePage: p.photo.sourcePage,
+      },
+    }),
   };
 }
 
