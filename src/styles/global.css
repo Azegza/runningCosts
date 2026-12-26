@@ -183,7 +183,9 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 .s3 { --tile: var(--step-3); --on-tile: var(--on-step-3); }
 .s4 { --tile: var(--step-4); --on-tile: var(--on-step-4); }
 .s5 { --tile: var(--step-5); --on-tile: var(--on-step-5); }
-.legend { list-style: none; padding: 0; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.map-key { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 24px; }
+.map-key p { color: var(--label); font-weight: 600; }
+.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend i { width: 18px; height: 12px; border-radius: 3px; background: var(--tile); }
 .elsewhere { margin-top: 24px; }
@@ -256,7 +258,7 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
   .map .full { display: block; }
   .map .val { font-size: 0.9375rem; }
   .map a[aria-current] { outline: 0; font-weight: 600; }
-  .legend { display: none; }
+  .map-key { display: none; }
   .formula { display: grid; grid-template-columns: 1.2em 1fr; gap: 18px 8px; align-items: start; }
   .formula > div:first-child { grid-column: 2; }
   .table th, .table td { padding-left: 10px; }

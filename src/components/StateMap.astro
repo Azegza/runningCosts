@@ -18,11 +18,17 @@ const cents = (n: number) => `${Math.round(n * 100)}¢`;
 const legend = [
   `Under ${cents(RATE_BANDS[0])}`,
   ...RATE_BANDS.slice(1).map((b, i) => `${cents(RATE_BANDS[i])} to ${cents(b)}`),
-  `Over ${cents(RATE_BANDS[RATE_BANDS.length - 1])} per kWh`,
+  `Over ${cents(RATE_BANDS[RATE_BANDS.length - 1])}`,
 ];
 const short = (n: number) => (n < 10 ? formatMoney(n, 'USD') : `$${Math.round(n)}`);
 ---
 
+<div class="map-key note">
+  <p id="map-key">Electricity price per kWh</p>
+  <ul class="legend" aria-labelledby="map-key">
+    {legend.map((l, i) => <li class={`s${i + 1}`}><i />{l}</li>)}
+  </ul>
+</div>
 <ul class="map">
   {
     byName.map((r, i) => {
@@ -43,7 +49,4 @@ const short = (n: number) => (n < 10 ? formatMoney(n, 'USD') : `$${Math.round(n)
       );
     })
   }
-</ul>
-<ul class="legend note" aria-label="Electricity price per kWh">
-  {legend.map((l, i) => <li class={`s${i + 1}`}><i />{l}</li>)}
 </ul>
