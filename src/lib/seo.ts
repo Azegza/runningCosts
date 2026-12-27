@@ -92,3 +92,25 @@ export function faqLd(qas: QA[]) {
     })),
   };
 }
+
+/** The downloadable cost table, described so dataset search and assistants can find it. */
+export function datasetLd(
+  p: { path: string; csv: string; name: string; description: string; dateModified: string; places: string[] },
+  site: string,
+) {
+  const url = new URL(p.path, site).href;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${url}#dataset`,
+    name: p.name,
+    description: p.description,
+    url,
+    dateModified: p.dateModified,
+    isAccessibleForFree: true,
+    creator: { '@id': `${site}#organization` },
+    spatialCoverage: p.places,
+    variableMeasured: ['Electricity use per day (kWh)', 'Electricity price per kWh', 'Cost per day', 'Cost per month', 'Cost per year'],
+    distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: new URL(p.csv, site).href },
+  };
+}

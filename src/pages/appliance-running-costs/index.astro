@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Sources from '../../components/Sources.astro';
+import { appliances, nationalRate, rates } from '../../data/load';
+import { formatMoney } from '../../lib/calc';
+import { applianceCost, usageText } from '../../lib/page';
+import { cheapestState, dearestState, lastChecked, lastCheckedYear, regionPath, statesByRate } from '../../lib/regions';
+import { longDate, noun, rateText, subject } from '../../lib/text';
+import { canonicalPath } from '../../lib/urls';
+import { breadcrumbLd, datasetLd, type Crumb } from '../../lib/seo';
+import { DATASET_CSV, DATASET_PATH, rankedCosts } from '../../lib/dataset';
+
+const site = Astro.site?.href ?? 'https://runningcost.com/';
+const us = nationalRate('us')!;
+const countries = [us, nationalRate('uk')!, nationalRate('ca')!, nationalRate('au')!];
+const ranked = rankedCosts(us);
+const top = ranked[0];
+const bottom = ranked[ranked.length - 1];
+const usd = (n: number) => formatMoney(n, 'USD');
+const month = (a: (typeof appliances)[number], r: (typeof rates)[number]) =>
+  formatMoney(applianceCost(a, r).costPerMonth, r.currency);
+const title = `Appliance Running Costs Compared by State (${lastCheckedYear})`;
+const description = `${subject(top.a)} costs about ${usd(top.c.costPerMonth)} a month at the average US price and a ${noun(bottom.a)} ${usd(bottom.c.costPerMonth)}. Compare ${appliances.length} appliances in every state, the UK, Canada and Australia.`;
+const crumbs: Crumb[] = [
+  { name: 'Home', url: '/' },
+  { name: 'Appliance running costs', url: DATASET_PATH },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  canonical={DATASET_PATH}
+  jsonLd={[
+    breadcrumbLd(crumbs, site),
+    datasetLd(
+      {
+        path: DATASET_PATH,
+        csv: DATASET_CSV,
+        name: 'Appliance running costs by region',
+        description: `Estimated daily, monthly and yearly electricity cost of ${appliances.length} home appliances in the 50 US states and DC, the US on average, the UK, Canada and Australia, from typical energy use and published electricity prices.`,
+        dateModified: lastChecked,
+        places: ['United States', 'United Kingdom', 'Canada', 'Australia'],
+      },
+      site,
+    ),
+  ]}
+>
+  <div class="wrap page-top" style="padding-bottom: clamp(56px, 7vw, 96px)">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1 class="title">Appliance running costs compared</h1>
+    <p class="intro">
+      {subject(top.a)} costs the most of the {appliances.length} we track, at about {usd(top.c.costPerMonth)} a month at the
+      average US electricity price. {subject(bottom.a)} costs the least, at about {usd(bottom.c.costPerMonth)}.
+    </p>
+    <Sources rate={us} />
+    <div class="table-scroll section-body">
+      <table class="table">
+        <caption class="vh">Cost to run each appliance at the average US electricity price, most expensive first</caption>
+        <thead><tr><th scope="col">Appliance</th><th scope="col" class="roomy">kWh a day</th><th scope="col">Day</th><th scope="col">Month</th><th scope="col">Year</th></tr></thead>
+        <tbody>
+          {ranked.map(({ a, c }) => (
+            <tr>
+              <th scope="row"><a href={canonicalPath(a.slug, us)}>{a.name}</a></th>
+              <td class="roomy">{Number(c.kwhPerDay.toFixed(2))}</td>
+              <td>{usd(c.costPerDay)}</td>
+              <td>{usd(c.costPerMonth)}</td>
+              <td>{usd(c.costPerYear)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2 class="heading">Monthly cost by country</h2>
+      <p class="intro">The same typical use in each country, in its own currency.</p>
+      <div class="table-scroll section-body">
+        <table class="table">
+          <caption class="vh">Monthly cost to run each appliance by country, in local currency</caption>
+          <thead>
+            <tr><th scope="col">Appliance</th>{countries.map((r) => <th scope="col">{r.regionName} ({r.currency})</th>)}</tr>
+          </thead>
+          <tbody>
+            {ranked.map(({ a }) => (
+              <tr>
+                <th scope="row">{a.name}</th>
+                {countries.map((r) => <td><a href={canonicalPath(a.slug, r)}>{month(a, r)}</a></td>)}
+              </tr>
+            ))}
+            <tr>
+              <th scope="row">Price per kWh</th>
+              {countries.map((r) => <td class="muted">{rateText(r)}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="heading">Monthly cost in every state</h2>
+      <p class="intro">
+        Cheapest electricity first. {subject(top.a)} costs {month(top.a, cheapestState)} a month in {cheapestState.regionName} and{' '}
+        {month(top.a, dearestState)} in {dearestState.regionName}.
+      </p>
+      <div class="table-scroll section-body" tabindex="0" role="region" aria-label="Monthly cost by state, scrollable">
+        <table class="table pinned">
+          <caption class="vh">Monthly cost to run each appliance by state, cheapest electricity first</caption>
+          <thead>
+            <tr><th scope="col">State</th><th scope="col">Price per kWh</th>{ranked.map(({ a }) => <th scope="col">{a.name}</th>)}</tr>
+          </thead>
+          <tbody>
+            {statesByRate.map((r) => (
+              <tr>
+                <th scope="row"><a href={regionPath(r)}>{r.regionName}</a></th>
+                <td class="muted">{rateText(r)}</td>
+                {ranked.map(({ a }) => <td>{month(a, r)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap split">
+      <div>
+        <h2 class="heading">What typical use means</h2>
+        <p class="answer-text">
+          These are estimates, not measurements of your appliance. Prices were checked on {longDate(lastChecked)}.{' '}
+          <a href="/methodology/">How we calculate</a>
+        </p>
+        <p class="answer-text"><a href={DATASET_CSV} download>Download all the figures (CSV)</a></p>
+      </div>
+      <ul class="facts">
+        {ranked.map(({ a }) => <li><strong>{a.name}</strong><span class="muted">Based on {usageText(a)}.</span></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

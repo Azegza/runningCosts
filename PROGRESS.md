@@ -76,6 +76,7 @@ Notes: blended 4-market RPM ~$6–14 (UK/CA/AU run 40–70% of US). Quick-answer
 
 ## Decision log
 _Append-only. One line per significant decision, newest at top._
+- 2026-12-27 — AI answers: added /appliance-running-costs/ (one comparison of every appliance and region, with a CSV and Dataset data) as the page to be cited. No llms.txt: Google says it neither helps nor harms. At launch on Cloudflare, check Security Settings lets Search, Agent and Training bots through, since new domains can block Agent and Training on pages with ads.
 - 2026-12-26 — Redesign: replaced "gentle claymorphism" with an Apple-style system (tokens.css + global.css, self-hosted Geist, one blue accent, light and dark). Home headline sentence is the calculator; US state tile map links every state.
 - 2026-12-26 — SEO: added /electricity-rates/ and one page per region (55 URLs), hreflang between country pages, per-page answers with that page's own numbers, WebPage/WebSite/Organization data, robots.txt, sitemap lastmod, share images, 404. The matrix is now 686 pages, well past the ~11-page M0 pilot: decide what to submit before launch.
 - 2026-12-26 — Rates refreshed by hand: EIA October 2026, Ofgem January to March 2027, AER DMO 2026–27 (mean of 5 networks), Canada = mean of 12 cities in Hydro-Québec's April 2025 comparison (the old 14¢ could not be traced to its source). rates:refresh is still a skeleton, so the 60-day build gate trips again on 2027-02-25.
