@@ -208,6 +208,8 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 .table tbody th { font-weight: 400; white-space: nowrap; }
 .table tbody th a { display: block; padding-block: 13px; margin-block: -13px; }
 .table .on > * { font-weight: 600; }
+/* Wide tables scroll sideways; the row name stays in view. */
+.table.pinned th:first-child { position: sticky; left: 0; background: var(--bg); }
 
 /* ---- Split text blocks ---- */
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(40px, 7vw, 100px); }
@@ -274,6 +276,7 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
   .formula { display: grid; grid-template-columns: 1.2em 1fr; gap: 18px 8px; align-items: start; }
   .formula > div:first-child { grid-column: 2; }
   .table th, .table td { padding-left: 10px; }
+  .table .roomy { display: none; }
 }
 @media (pointer: coarse) {
   input[type='range'] { height: 44px; }

@@ -8,8 +8,9 @@ import { appliances, getAppliance, nationalRate, rates } from '../data/load';
 import { computeCost, formatMoney } from '../lib/calc';
 import { applianceCost } from '../lib/page';
 import { cheapestState, dearestState, lastChecked } from '../lib/regions';
-import { longDate, monthYear, placeName, rateText, subject } from '../lib/text';
+import { longDate, lowerName, monthYear, placeName, rateText, subject } from '../lib/text';
 import { faqLd } from '../lib/seo';
+import { DATASET_PATH, rankedCosts } from '../lib/dataset';
 
 const us = nationalRate('us')!;
 const uk = nationalRate('uk')!;
@@ -20,6 +21,13 @@ const worked = computeCost({ watts: pilot.watts.typical, hoursPerDay: pilot.hour
 const usd = (n: number) => formatMoney(n, 'USD');
 const cheapName = cheapestState.regionName;
 const dearName = dearestState.regionName;
+
+const ranked = rankedCosts(us);
+const costOf = (slug: string) => usd(ranked.find((x) => x.a.slug === slug)!.c.costPerMonth);
+const topList = ranked
+  .slice(0, 5)
+  .map(({ a, c }) => `${lowerName(a.name)} (${usd(c.costPerMonth)})`)
+  .join(', ');
 
 const heroAppliances = appliances.map((a) => ({
   slug: a.slug,
@@ -44,7 +52,7 @@ const faqs = [
   },
   {
     q: 'Which home appliances cost the most to run?',
-    a: 'The ones that make heat or cold, or move a lot of energy: EV charging, air conditioners, pool pumps, space heaters and hot tubs. Refrigerators run all day but use far less than most people expect.',
+    a: `Of the ${appliances.length} we track, the most expensive a month at the average US price are ${topList}. A refrigerator runs all day but costs only about ${costOf('refrigerator')}.`,
   },
   {
     q: 'How do I find the watts of my appliance?',
@@ -79,6 +87,7 @@ const faqs = [
       <h2 class="heading">What costs the most to run</h2>
       <p class="intro">A month of typical use at the average US price, {rateText(us)} per kWh. Choose one to see it for your state.</p>
       <div class="section-body"><ApplianceBars rate={us} /></div>
+      <p class="elsewhere"><a href={DATASET_PATH}>Compare every appliance in every state</a></p>
     </div>
   </section>
 
