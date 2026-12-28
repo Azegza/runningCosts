@@ -1,112 +1,109 @@
-/**
- * THE calculation engine (THREAT-MODEL A1).
- *
- * This is the SINGLE source of truth for every cost number on the site.
- * Both the static .astro page AND the React calculator island import from
- * here — they can never diverge. Pure functions, no side effects, no I/O.
- */
+import type { CarState, DealId, FeeItem } from '../data/schema';
 
 /**
- * Keep monthly * 12 === yearly exactly, so a page can never contradict
- * itself ("$15/mo" but "$200/yr"). Months use the average month length.
+ * The only calculation on the site. The static pages and the calculators in the
+ * browser both call it, so they cannot disagree.
  */
-export const DAYS_PER_YEAR = 365;
-export const DAYS_PER_MONTH = DAYS_PER_YEAR / 12; // 30.4166...
-
-export interface CostInputs {
-  /** Appliance power draw in watts. */
-  watts: number;
-  /** Hours run per day. */
-  hoursPerDay: number;
-  /** Price per kWh in the page's currency. */
-  kwhRate: number;
+export interface Inputs {
+  deal: DealId;
+  /** What was paid. Ignored for gifts. */
+  price: number;
+  /** The state's value for the car, or what it is worth. Defaults to the price. */
+  value?: number;
+  locality?: string;
+  registration?: string;
+  extras?: string[];
+}
+export interface Line {
+  label: string;
+  amount: number;
+  /** Index into the state's sources, when one page covers the line. */
+  source?: number;
+}
+export interface Result {
+  taxable: number;
+  tax: Line[];
+  title: Line[];
+  registration: Line[];
+  taxTotal: number;
+  feeTotal: number;
+  total: number;
 }
 
-export interface CostBreakdown {
-  kwhPerDay: number;
-  kwhPerMonth: number;
-  kwhPerYear: number;
-  costPerHour: number;
-  costPerDay: number;
-  costPerMonth: number;
-  costPerYear: number;
+export const MAX_PRICE = 500_000;
+export const clamp = (n: number, min: number, max: number) => (Number.isFinite(n) ? Math.min(Math.max(n, min), max) : min);
+const cents = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+const sum = (lines: Line[]) => cents(lines.reduce((t, l) => t + l.amount, 0));
+export const isGift = (deal: DealId) => deal === 'family-gift' || deal === 'other-gift';
+export const percent = (rate: number) => `${Number((rate * 100).toFixed(3))}%`;
+
+function feeAmount(i: FeeItem, value: number): number {
+  if (i.amount !== undefined) return i.amount;
+  if (i.percent !== undefined) return cents(value * i.percent);
+  return i.tiers!.find(([below]) => below === null || value < below)![1];
 }
 
-/** Inclusive clamp; coerces NaN/Infinity to the lower bound (B5: never NaN on screen). */
-export function clamp(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min;
-  return Math.min(Math.max(value, min), max);
+/** Whether the result depends on what the car is worth, so the form should ask. */
+export function needsValue(s: CarState, deal: DealId, registration?: string): boolean {
+  const taxed = s.deals[deal].kind === 'full' || s.deals[deal].kind === 'reduced';
+  const reg = s.registration.find((r) => r.id === registration) ?? s.registration[0];
+  return (taxed && s.base !== 'price') || (isGift(deal) && Boolean(reg.needsValue));
 }
 
-/**
- * Core formula: (watts / 1000) * hours * rate.
- * Inputs are clamped to sane ranges so the engine can never emit
- * NaN/Infinity even if a malformed value reaches it from the client island.
- */
-export function computeCost(inputs: CostInputs): CostBreakdown {
-  const watts = clamp(inputs.watts, 0, 50_000);
-  const hoursPerDay = clamp(inputs.hoursPerDay, 0, 24);
-  const kwhRate = clamp(inputs.kwhRate, 0, 5);
-
-  const kwhPerDay = (watts / 1000) * hoursPerDay;
-  const costPerDay = kwhPerDay * kwhRate;
-  const kwhPerHour = watts / 1000;
-
-  return {
-    kwhPerDay,
-    kwhPerMonth: kwhPerDay * DAYS_PER_MONTH,
-    kwhPerYear: kwhPerDay * DAYS_PER_YEAR,
-    costPerHour: kwhPerHour * kwhRate,
-    costPerDay,
-    costPerMonth: costPerDay * DAYS_PER_MONTH,
-    costPerYear: costPerDay * DAYS_PER_YEAR,
-  };
+/** What the tax is charged on. */
+export function taxableAmount(s: CarState, deal: DealId, price: number, value: number): number {
+  if (s.base === 'book') return value;
+  if (s.base === 'price-or-book') return Math.max(isGift(deal) ? 0 : price, value * s.bookShare!);
+  return isGift(deal) ? value : price;
 }
 
-/**
- * Cost model for CYCLIC/THERMOSTATIC appliances, driven by a known daily kWh
- * (from DOE/ENERGY STAR kWh-per-year) rather than watts × hours. More accurate
- * for fridges, freezers, hot tubs, water heaters and EV charging.
- */
-export function costFromDailyKwh(kwhPerDayInput: number, kwhRate: number): CostBreakdown {
-  const kwhPerDay = clamp(kwhPerDayInput, 0, 300);
-  const rate = clamp(kwhRate, 0, 5);
-  const costPerDay = kwhPerDay * rate;
-  return {
-    kwhPerDay,
-    kwhPerMonth: kwhPerDay * DAYS_PER_MONTH,
-    kwhPerYear: kwhPerDay * DAYS_PER_YEAR,
-    costPerHour: (kwhPerDay / 24) * rate, // average over the day (continuous/cyclic load)
-    costPerDay,
-    costPerMonth: costPerDay * DAYS_PER_MONTH,
-    costPerYear: costPerDay * DAYS_PER_YEAR,
-  };
+export function extrasFor(s: CarState, deal: DealId, registration: string) {
+  return s.extras.filter((e) => !e.notFor?.includes(deal) && (!e.only || e.only.includes(registration)));
 }
 
-/** Amps drawn at a given mains voltage — for power-consumption/amps framing pages. */
-export function computeAmps(watts: number, volts: number): number {
-  const v = clamp(volts, 1, 1000);
-  return clamp(watts, 0, 50_000) / v;
+export function calculate(s: CarState, input: Inputs): Result {
+  const price = clamp(input.price, 0, MAX_PRICE);
+  const value = clamp(input.value ?? price, 0, MAX_PRICE);
+  const reg = s.registration.find((r) => r.id === input.registration) ?? s.registration[0];
+  const place = s.localities.find((l) => l.id === (input.locality ?? s.defaultLocality));
+  const d = s.deals[input.deal];
+
+  const tax: Line[] = [];
+  let taxable = 0;
+  if (d.kind === 'exempt') {
+    tax.push({ label: s.taxName, amount: 0 });
+  } else if (d.kind === 'flat') {
+    tax.push({ label: 'Gift tax', amount: d.amount! });
+  } else {
+    taxable = taxableAmount(s, input.deal, price, value);
+    const rate = d.kind === 'reduced' ? d.rate! : s.stateRate;
+    tax.push({ label: `${s.taxName}, ${percent(rate)}`, amount: cents(taxable * rate) });
+    if (place && place.rate > 0) {
+      const base = Math.min(taxable, s.localCap ?? Infinity);
+      tax.push({
+        label: `Local tax, ${percent(place.rate)}${s.localCap && taxable > s.localCap ? ` of the first ${money(s.localCap)}` : ''}`,
+        amount: cents(base * place.rate),
+      });
+    }
+  }
+
+  // Fees based on value use the price of a sale, and the car's worth for a gift.
+  const worth = isGift(input.deal) ? value : price;
+  const line = (i: FeeItem): Line => ({ label: i.label, amount: feeAmount(i, worth), source: i.source });
+  const title = s.titleFees.map(line);
+  const registration = [
+    ...reg.items.map(line),
+    ...extrasFor(s, input.deal, reg.id).filter((e) => input.extras?.includes(e.id)).map((e) => line(e.item)),
+  ];
+  const taxTotal = sum(tax);
+  const feeTotal = sum([...title, ...registration]);
+  return { taxable, tax, title, registration, taxTotal, feeTotal, total: cents(taxTotal + feeTotal) };
 }
 
-const CURRENCY_LOCALE: Record<string, string> = {
-  USD: 'en-US',
-  GBP: 'en-GB',
-  CAD: 'en-CA',
-  AUD: 'en-AU',
-};
-
-/** Money formatter — single place so every page rounds identically (A2). */
-export function formatMoney(amount: number, currency: string): string {
-  const safe = Number.isFinite(amount) ? amount : 0;
-  return new Intl.NumberFormat(CURRENCY_LOCALE[currency] ?? 'en-US', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 2,
-  }).format(safe);
+/** "$1,234" for whole dollars, "$1,234.50" otherwise. */
+export function money(n: number): string {
+  const safe = Number.isFinite(n) ? n : 0;
+  const whole = Number.isInteger(safe);
+  return safe.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
 }
-
-export function formatKwh(kwh: number): string {
-  const safe = Number.isFinite(kwh) ? kwh : 0;
-  return `${safe.toFixed(2)} kWh`;
-}
+export const dollars = (n: number) => money(Math.round(n));

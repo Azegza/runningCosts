@@ -3,6 +3,8 @@
  * that search engines and AI answers read.
  */
 
+import { SITE } from '../site';
+
 export interface Crumb {
   name: string;
   url: string;
@@ -13,7 +15,7 @@ export interface QA {
   a: string;
 }
 
-export const SITE_NAME = 'RunningCost';
+export const SITE_NAME = SITE.name;
 
 export function siteLd(site: string) {
   return {
@@ -31,15 +33,8 @@ export function siteLd(site: string) {
   };
 }
 
-export interface PhotoLd {
-  url: string;
-  caption: string;
-  credit: string;
-  sourcePage: string;
-}
-
 export function webPageLd(
-  p: { url: string; name: string; description: string; dateModified: string; photo?: PhotoLd },
+  p: { url: string; name: string; description: string; dateModified: string },
   site: string,
 ) {
   return {
@@ -53,18 +48,6 @@ export function webPageLd(
     inLanguage: 'en',
     isPartOf: { '@id': `${site}#website` },
     publisher: { '@id': `${site}#organization` },
-    ...(p.photo && {
-      primaryImageOfPage: {
-        '@type': 'ImageObject',
-        contentUrl: p.photo.url,
-        caption: p.photo.caption,
-        creditText: `${p.photo.credit}, Unsplash`,
-        creator: { '@type': 'Person', name: p.photo.credit },
-        copyrightNotice: p.photo.credit,
-        license: 'https://unsplash.com/license',
-        acquireLicensePage: p.photo.sourcePage,
-      },
-    }),
   };
 }
 

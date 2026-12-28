@@ -1,8 +1,7 @@
 /*
-  RunningCost design system. Values come from tokens.css; this file is layout
+  Design system. Values come from tokens.css; this file is layout
   and components. Content sits on solid surfaces, only the nav bar and its menu
-  use translucent material, and blue means "you can act on this" (plus the
-  price scale on the map).
+  use translucent material, and blue means "you can act on this".
 */
 @import './tokens.css';
 
@@ -10,12 +9,6 @@
   --page-max: 1080px;
   --gutter: 20px;
   --nav-h: 48px;
-  /* Price scale, cheapest to most expensive. Each pair passes 4.5:1. */
-  --step-1: #d8e9fc; --on-step-1: #1d1d1f;
-  --step-2: #b0d3f9; --on-step-2: #1d1d1f;
-  --step-3: #7fb8f5; --on-step-3: #1d1d1f;
-  --step-4: #0066cc; --on-step-4: #ffffff;
-  --step-5: #00386f; --on-step-5: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sun: block; --moon: none; } }
@@ -167,35 +160,20 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 .bar-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { a.bar-row:hover .bar-name { color: var(--accent-text); } a.bar-row:hover .bar-fill { background: var(--accent-fill); } }
 
-/* ---- Photos ---- */
-.photo { position: sticky; top: calc(var(--nav-h) + 28px); }
-.photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 22px; }
-.photo figcaption { margin-top: 10px; }
-.photo figcaption a { color: inherit; }
-.photo-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(40px, 6vw, 80px); align-items: start; }
-.photo-text { margin: 16px 0 28px; color: var(--label-secondary); }
-.thumb { display: block; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
-.bar-row.with-photo { grid-template-columns: 56px 10.5em minmax(0, 1fr) 6.5em; min-height: 80px; }
-
-/* ---- State tile map ---- */
-.map { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
-.map li { grid-column: var(--c); grid-row: var(--r); }
-.map a { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.12; padding: 9px 10px; border-radius: 8px; background: var(--tile); color: var(--on-tile); }
-.map a:hover { text-decoration: none; }
-.map .abbr { font-weight: 600; font-size: 1rem; line-height: 1.1; }
-.map .val { font-size: 0.875rem; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.map a[aria-current] { outline: 3px solid var(--label); outline-offset: 2px; }
-@media (hover: hover) { .map a:hover { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-fill); } }
-.s1 { --tile: var(--step-1); --on-tile: var(--on-step-1); }
-.s2 { --tile: var(--step-2); --on-tile: var(--on-step-2); }
-.s3 { --tile: var(--step-3); --on-tile: var(--on-step-3); }
-.s4 { --tile: var(--step-4); --on-tile: var(--on-step-4); }
-.s5 { --tile: var(--step-5); --on-tile: var(--on-step-5); }
-.map-key { margin-bottom: 28px; }
-.map-key p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; margin-bottom: 12px; }
-.map-key strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
-.legend { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: 10px; overflow: hidden; }
-.legend li { padding: 13px 14px; background: var(--tile); color: var(--on-tile); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+/* ---- Money fields, options and the itemised total ---- */
+.money { display: inline-flex; align-items: center; gap: 5px; }
+.money .number { width: 6em; }
+.option { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 0.9375rem; cursor: pointer; }
+.option input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent-fill); }
+.options { margin-top: 12px; border: 0; padding: 0; margin-inline: 0; min-width: 0; }
+.receipt { list-style: none; padding: 0; margin: 16px 0 0; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.receipt li { display: flex; justify-content: space-between; gap: 20px; padding-block: 7px; }
+.receipt li span:first-child { color: var(--label-secondary); }
+.receipt li span:last-child { font-weight: 600; white-space: nowrap; }
+.why { margin-top: 14px; }
+.steps { padding-left: 1.3em; }
+.steps li + li { margin-top: 10px; }
+.steps li::marker { color: var(--label-secondary); font-variant-numeric: tabular-nums; }
 .elsewhere { margin-top: 24px; }
 
 /* ---- Tables ---- */
@@ -239,11 +217,7 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 
 @media (max-width: 900px) {
   .answer { grid-template-columns: minmax(0, 1fr); }
-  .split, .photo-split { grid-template-columns: minmax(0, 1fr); }
-  .photo { position: static; }
-  .map { gap: 4px; }
-  .map a { padding: 6px; border-radius: 6px; aspect-ratio: 1; }
-  .map .val { font-size: 0.75rem; }
+  .split { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 734px) {
   :root { --gutter: 20px; }
@@ -258,19 +232,7 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
   .hero-controls .btn { width: 100%; min-height: 50px; }
   .bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding-block: 13px; }
   .bar-track { grid-row: 2; grid-column: 1 / -1; height: 8px; }
-  .bar-row.with-photo { grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 14px; }
-  .with-photo .thumb { grid-row: 1 / 3; }
-  .with-photo .bar-track { grid-column: 2 / -1; }
   .calc { padding: 22px 20px; border-radius: 18px; }
-  /* Eleven columns would leave 26px tiles, too small to tap. Phones keep the
-     colours in an alphabetical grid of full-size tiles instead. */
-  .map { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
-  .map li { grid-area: auto; order: var(--o); }
-  .map a { aspect-ratio: auto; height: 58px; padding: 9px; border-radius: 8px; }
-  .map .val { font-size: 0.875rem; }
-  .map-key { margin-bottom: 16px; }
-  .legend li { display: grid; place-items: center; padding: 12px 2px; text-align: center; font-size: 0.8125rem; letter-spacing: -0.02em; }
-  .photo img { border-radius: 18px; }
   .formula { display: grid; grid-template-columns: 1.2em 1fr; gap: 18px 8px; align-items: start; }
   .formula > div:first-child { grid-column: 2; }
   .table th, .table td { padding-left: 10px; }
@@ -282,3 +244,6 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 @media (forced-colors: active) {
   .bar-fill { background: CanvasText; }
 }
+.table.fees tbody th { white-space: normal; }
+.table.fees .note { display: block; }
+.table.fees td { white-space: nowrap; vertical-align: top; }

@@ -1,0 +1,165 @@
+---
+import Base from '../../layouts/Base.astro';
+import Calculator from '../../components/Calculator.tsx';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import { states } from '../../data/load';
+import { calculate, dollars, money, percent } from '../../lib/calc';
+import { DEALS, EXAMPLE_PRICE, longDate } from '../../lib/text';
+import { breadcrumbLd, faqLd, SITE_NAME } from '../../lib/seo';
+import type { CarState } from '../../data/schema';
+
+export const getStaticPaths = () => states.map((s) => ({ params: { state: s.slug }, props: { s } }));
+interface Props {
+  s: CarState;
+}
+const { s } = Astro.props;
+const example = calculate(s, { deal: 'private', price: EXAMPLE_PRICE });
+const place = s.localities.find((l) => l.id === s.defaultLocality);
+const crumbs = [{ name: 'Home', url: '/' }, { name: s.name, url: `/${s.slug}/` }];
+const prices = [5000, 10000, 15000, 20000, 30000];
+const at = (deal: (typeof DEALS)[number]['id'], price: number) => calculate(s, { deal, price: deal.endsWith('gift') ? 0 : price, value: price }).total;
+const gift = s.deals['family-gift'];
+const rates = s.localities.filter((l) => l.id !== 'other').map((l) => l.rate);
+const range = rates.length ? `${percent(s.stateRate + Math.min(...rates))} to ${percent(s.stateRate + Math.max(...rates))}` : '';
+
+const taxAnswer = {
+  price: s.localCap
+    ? `${s.name} charges ${percent(s.stateRate)} of the price. Your county can add up to ${percent(Math.max(...rates))}, but only on the first ${money(s.localCap)}.`
+    : s.slug === 'california'
+      ? `At least ${percent(s.stateRate)} of the price, and more in most cities. ${place!.name} is ${percent(s.stateRate + place!.rate)}.`
+      : `${s.name} charges ${percent(s.stateRate)} plus your county’s rate, so ${range} of the price depending on where you live.`,
+  book: `${s.name} charges ${percent(s.stateRate)} of the value in its own assessment manual, not of the price you pay.`,
+  'price-or-book': `${s.name} charges ${percent(s.stateRate)} of the price, or of 80% of the state’s value for the car if that is higher.`,
+}[s.base];
+const faqs = [
+  { q: `How much is tax on a used car in ${s.name}?`, a: `${taxAnswer} On a ${dollars(EXAMPLE_PRICE)} car${place ? ` in ${place.name}` : ''}, that is ${money(example.taxTotal)}.` },
+  { q: `Do you pay tax on a gifted car in ${s.name}?`, a: `${gift.why}${s.deals['other-gift'].why === gift.why ? '' : ` ${s.deals['other-gift'].why}`}` },
+  { q: `Is a sale between family members taxed in ${s.name}?`, a: s.deals['family-sale'].why! },
+  { q: `How long do I have to transfer the title in ${s.name}?`, a: s.deadline.text },
+];
+const feeRows = [
+  ...s.titleFees.map((i) => ({ i, when: 'Always' })),
+  ...s.registration.flatMap((r) => r.items.map((i) => ({ i, when: s.registration.length > 1 ? (r.when ?? r.label) : 'Always' }))),
+  ...s.extras.map((e) => ({ i: e.item, when: e.label })),
+];
+// The same fee can appear under several options. List it once.
+const fees = feeRows.filter((x, n) => feeRows.findIndex((y) => y.i.label === x.i.label && y.i.amount === x.i.amount) === n);
+const shared = (label: string, amount?: number) => feeRows.filter((x) => x.i.label === label && x.i.amount === amount).length > 1;
+const feeText = (i: (typeof feeRows)[number]['i']) =>
+  i.amount !== undefined ? money(i.amount) : i.percent !== undefined ? percent(i.percent) : `${money(i.tiers![0][1])} to ${money(i.tiers!.at(-1)![1])}`;
+---
+
+<Base
+  title={`${s.name} Used Car Tax, Title and Registration Calculator | ${SITE_NAME}`}
+  description={`A ${dollars(EXAMPLE_PRICE)} used car from a private seller costs about ${dollars(example.total)} in tax and fees in ${s.name}. See gifts, family sales, papers to bring and the deadline.`}
+  canonical={`/${s.slug}/`}
+  jsonLd={[breadcrumbLd(crumbs, Astro.site!.href), faqLd(faqs)]}
+  checked={s.lastChecked}
+>
+  <div class="wrap page-top" style="padding-bottom: clamp(56px, 7vw, 96px)">
+    <Breadcrumbs crumbs={crumbs} />
+    <div class="answer">
+      <div>
+        <h1 class="title">Used car tax and fees in {s.name}</h1>
+        <p>
+          <span class="big long">{dollars(example.total)}</span>
+          <span class="big-unit">on a {dollars(EXAMPLE_PRICE)} car from a private seller</span>
+        </p>
+        <p class="answer-text">
+          <strong>{money(example.taxTotal)} in tax</strong> and <strong>{money(example.feeTotal)} in title and registration fees</strong>{place ? `, for a buyer in ${place.name}` : ''}.
+          {s.base !== 'price' && ` This assumes the state also values the car at ${dollars(EXAMPLE_PRICE)}.`}
+        </p>
+        <p class="answer-text">You have <strong>{s.deadline.days}</strong> after the sale to transfer the title.</p>
+        <p class="note source">
+          Not included: {s.notIncluded[0].toLowerCase() + s.notIncluded.slice(1)} Checked <time datetime={s.lastChecked}>{longDate(s.lastChecked)}</time>. <a href="#sources">Sources</a>
+        </p>
+      </div>
+      <Calculator client:load state={s} price={EXAMPLE_PRICE} />
+    </div>
+  </div>
+
+  <section class="section alt">
+    <div class="wrap split">
+      <div>
+        <h2 class="heading">How the tax works</h2>
+        {s.how.map((p) => <p class="answer-text">{p}</p>)}
+      </div>
+      <div class="table-scroll">
+        <table class="table">
+          <caption class="vh">Tax, title and registration in {s.name} by price</caption>
+          <thead><tr><th scope="col">Car</th><th scope="col">Private sale</th><th scope="col">Family sale</th><th scope="col">Family gift</th></tr></thead>
+          <tbody>
+            {prices.map((p) => (
+              <tr class:list={[{ on: p === EXAMPLE_PRICE }]}>
+                <th scope="row">{dollars(p)}</th>
+                <td>{dollars(at('private', p))}</td>
+                <td>{dollars(at('family-sale', p))}</td>
+                <td>{dollars(at('family-gift', p))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="note" style="margin-top: 16px">Tax plus fees. {s.localityNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2 class="heading">Every fee</h2>
+        <p class="answer-text">What the {s.agency} charges on top of the tax. Each amount links to the page we took it from.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="table fees">
+          <caption class="vh">Title and registration fees in {s.name}</caption>
+          <thead><tr><th scope="col">Fee</th><th scope="col">Amount</th></tr></thead>
+          <tbody>
+            {fees.map(({ i, when }) => (
+              <tr>
+                <th scope="row">{i.label}{when !== 'Always' && !shared(i.label, i.amount) && <span class="note">{when}</span>}</th>
+                <td><a href={s.sources[i.source].url} rel="noopener">{feeText(i)}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap split">
+      <div>
+        <h2 class="heading">If you are the buyer</h2>
+        <p class="answer-text">Bring these to the {s.agency}. {s.deadline.text}</p>
+      </div>
+      <ul class="facts">{s.papers.map((p) => <li>{p}</li>)}</ul>
+    </div>
+    <div class="wrap split" style="margin-top: clamp(48px, 6vw, 80px)">
+      <h2 class="heading">If you are the seller</h2>
+      <ol class="steps">{s.seller.map((p) => <li>{p}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <h2 class="heading">Questions</h2>
+      <Faq qas={faqs} />
+    </div>
+    <div class="wrap split" id="sources" style="margin-top: clamp(48px, 6vw, 80px)">
+      <h2 class="heading">Sources</h2>
+      <ul class="facts">{s.sources.map((x) => <li><a href={x.url} rel="noopener">{x.title}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2 class="heading">Other states</h2>
+      <ul class="link-row" style="margin-top: 16px">
+        {states.filter((x) => x.slug !== s.slug).map((x) => <li><a href={`/${x.slug}/`}>{x.name}</a></li>)}
+        <li><a href="/gift-a-car/">Gifting a car, state by state</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>

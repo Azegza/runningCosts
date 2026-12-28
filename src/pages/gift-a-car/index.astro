@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { states } from '../../data/load';
+import { calculate, dollars, money } from '../../lib/calc';
+import { breadcrumbLd, SITE_NAME } from '../../lib/seo';
+
+const crumbs = [{ name: 'Home', url: '/' }, { name: 'Gifting a car', url: '/gift-a-car/' }];
+const WORTH = 10_000;
+const tax = (slug: string, deal: 'family-gift' | 'other-gift') => calculate(states.find((s) => s.slug === slug)!, { deal, price: 0, value: WORTH }).taxTotal;
+---
+
+<Base
+  title={`Gift Tax on a Car by State: What You Pay | ${SITE_NAME}`}
+  description={`What a gifted car costs in tax in ${states.map((s) => s.name).join(', ')}, from close family and from anyone else, and which form proves it is a gift.`}
+  canonical="/gift-a-car/"
+  jsonLd={[breadcrumbLd(crumbs, Astro.site!.href)]}
+>
+  <div class="wrap page-top" style="padding-bottom: clamp(56px, 7vw, 96px)">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1 class="title">Tax on a gifted car</h1>
+    <p class="intro">
+      State tax on a car worth {dollars(WORTH)}. Who gives it to you can matter more than what it is worth. Title and
+      registration fees are extra.
+    </p>
+    <div class="table-scroll section-body">
+      <table class="table">
+        <caption class="vh">State tax on a gifted car worth {dollars(WORTH)}</caption>
+        <thead><tr><th scope="col">State</th><th scope="col">From close family</th><th scope="col">From anyone else</th></tr></thead>
+        <tbody>
+          {states.map((s) => (
+            <tr>
+              <th scope="row"><a href={`/${s.slug}/`}>{s.name}</a></th>
+              <td>{money(tax(s.slug, 'family-gift'))}</td>
+              <td>{money(tax(s.slug, 'other-gift'))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <section class="section alt">
+    <div class="wrap split">
+      <div>
+        <h2 class="heading">The rule in each state</h2>
+        <p class="answer-text">
+          A gift means nothing comes back: no money, no trade, and usually no loan taken over. If you pay even part of the
+          value, expect it to be treated as a sale.
+        </p>
+      </div>
+      <ul class="facts">
+        {states.map((s) => (
+          <li>
+            <strong>{s.name}</strong>
+            <span class="muted">{s.deals['family-gift'].why}{s.deals['other-gift'].why !== s.deals['family-gift'].why && ` ${s.deals['other-gift'].why}`}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <h2 class="heading">Federal gift tax</h2>
+      <p class="answer-text" style="margin-top: 0">
+        This page covers state tax only. Federal gift tax falls on the giver, not on you, and most car gifts are below the
+        yearly limit where a return is needed. The <a href="https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-gift-taxes" rel="noopener">IRS gift tax page</a> has the current limit.
+      </p>
+    </div>
+  </section>
+</Base>

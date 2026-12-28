@@ -1,0 +1,1592 @@
+[
+ {
+  "slug": "california",
+  "name": "California",
+  "abbr": "CA",
+  "lastChecked": "2026-12-28",
+  "agency": "DMV",
+  "taxName": "Use tax",
+  "stateRate": 0.0725,
+  "base": "price",
+  "localityLabel": "City you live in",
+  "localities": [
+   {
+    "id": "anaheim",
+    "name": "Anaheim",
+    "rate": 0.005
+   },
+   {
+    "id": "bakersfield",
+    "name": "Bakersfield",
+    "rate": 0.01
+   },
+   {
+    "id": "chula-vista",
+    "name": "Chula Vista",
+    "rate": 0.015
+   },
+   {
+    "id": "fontana",
+    "name": "Fontana",
+    "rate": 0.015
+   },
+   {
+    "id": "fremont",
+    "name": "Fremont",
+    "rate": 0.03
+   },
+   {
+    "id": "fresno",
+    "name": "Fresno",
+    "rate": 0.011
+   },
+   {
+    "id": "irvine",
+    "name": "Irvine",
+    "rate": 0.005
+   },
+   {
+    "id": "long-beach",
+    "name": "Long Beach",
+    "rate": 0.0375
+   },
+   {
+    "id": "los-angeles",
+    "name": "Los Angeles",
+    "rate": 0.03
+   },
+   {
+    "id": "modesto",
+    "name": "Modesto",
+    "rate": 0.01625
+   },
+   {
+    "id": "oakland",
+    "name": "Oakland",
+    "rate": 0.035
+   },
+   {
+    "id": "oxnard",
+    "name": "Oxnard",
+    "rate": 0.02
+   },
+   {
+    "id": "riverside",
+    "name": "Riverside",
+    "rate": 0.015
+   },
+   {
+    "id": "sacramento",
+    "name": "Sacramento",
+    "rate": 0.015
+   },
+   {
+    "id": "san-bernardino",
+    "name": "San Bernardino",
+    "rate": 0.015
+   },
+   {
+    "id": "san-diego",
+    "name": "San Diego",
+    "rate": 0.005
+   },
+   {
+    "id": "san-francisco",
+    "name": "San Francisco",
+    "rate": 0.01375
+   },
+   {
+    "id": "san-jose",
+    "name": "San Jose",
+    "rate": 0.0275
+   },
+   {
+    "id": "santa-ana",
+    "name": "Santa Ana",
+    "rate": 0.02
+   },
+   {
+    "id": "other",
+    "name": "Anywhere else (statewide minimum)",
+    "rate": 0
+   }
+  ],
+  "defaultLocality": "los-angeles",
+  "localityNote": "City rates in effect since October 1, 2026. California updates them every quarter, so check yours if you live elsewhere.",
+  "deals": {
+   "private": {
+    "kind": "full"
+   },
+   "family-sale": {
+    "kind": "exempt",
+    "why": "California does not charge use tax on a sale between parents, grandparents, children, grandchildren, spouses or registered domestic partners. Siblings only qualify when both are minors, and stepparents generally do not."
+   },
+   "family-gift": {
+    "kind": "exempt",
+    "why": "A true gift is not taxed, whoever it comes from: no money, no trade, no work in return and no loan taken over."
+   },
+   "other-gift": {
+    "kind": "exempt",
+    "why": "A true gift is not taxed, whoever it comes from: no money, no trade, no work in return and no loan taken over."
+   }
+  },
+  "titleFees": [
+   {
+    "label": "Transfer fee",
+    "amount": 15,
+    "source": 1
+   }
+  ],
+  "registrationLabel": "Is the registration still valid?",
+  "registration": [
+   {
+    "id": "due",
+    "label": "No, or it is about to expire",
+    "when": "When registration is due",
+    "needsValue": true,
+    "items": [
+     {
+      "label": "Registration fee",
+      "amount": 76,
+      "source": 2
+     },
+     {
+      "label": "Highway Patrol fee",
+      "amount": 35,
+      "source": 2
+     },
+     {
+      "label": "Transportation improvement fee",
+      "tiers": [
+       [
+        5000,
+        35
+       ],
+       [
+        25000,
+        69
+       ],
+       [
+        35000,
+        138
+       ],
+       [
+        60000,
+        208
+       ],
+       [
+        null,
+        242
+       ]
+      ],
+      "source": 2
+     },
+     {
+      "label": "Vehicle license fee (0.65% of value)",
+      "percent": 0.0065,
+      "source": 1
+     }
+    ]
+   },
+   {
+    "id": "current",
+    "label": "Yes, it is up to date",
+    "items": []
+   }
+  ],
+  "extras": [
+   {
+    "id": "smog",
+    "label": "Gas car, 8 model years old or newer",
+    "item": {
+     "label": "Smog transfer fee",
+     "amount": 8,
+     "source": 1
+    },
+    "notFor": [
+     "family-sale",
+     "family-gift"
+    ]
+   }
+  ],
+  "notIncluded": "County and district registration fees, which vary by address, and any late penalties.",
+  "deadline": {
+   "days": "10 days",
+   "text": "Report the change of ownership to the DMV within 10 days. Penalties start if the fees are not paid within 30 days."
+  },
+  "papers": [
+   "The California title, signed by the seller",
+   "Form REG 227 instead, if the title is missing",
+   "Form REG 256 to claim a gift, family or smog exemption",
+   "A smog certificate from the seller if the gas car is more than 8 model years old",
+   "Form REG 262 if the odometer reading cannot go on the title"
+  ],
+  "seller": [
+   "Sign the title over to the buyer.",
+   "File a Notice of Transfer and Release of Liability (REG 138) within 5 days.",
+   "For most gas cars more than 8 model years old, provide a recent smog certificate."
+  ],
+  "how": [
+   "California calls it use tax when you buy from a private seller, but the rate is the same as sales tax. It follows the address where you register the car, not where you bought it.",
+   "The DMV collects it when you transfer the title. The fees here are the ones that apply from January 1, 2027."
+  ],
+  "sources": [
+   {
+    "title": "CDTFA: Vehicles and use tax",
+    "url": "https://cdtfa.ca.gov/industry/vehicles-vessels-aircraft/vehicles.htm"
+   },
+   {
+    "title": "California DMV: Registration fees",
+    "url": "https://dmv.ca.gov/portal/vehicle-registration/registration-fees/"
+   },
+   {
+    "title": "California DMV: 2027 fee changes (VIN 2026-07)",
+    "url": "https://www.dmv.ca.gov/portal/file/26vin07-pdf/"
+   },
+   {
+    "title": "CDTFA: City and county tax rates",
+    "url": "https://cdtfa.ca.gov/taxes-and-fees/rates.aspx"
+   },
+   {
+    "title": "California DMV: Change vehicle ownership",
+    "url": "https://www.dmv.ca.gov/portal/?p=6544"
+   }
+  ]
+ },
+ {
+  "slug": "florida",
+  "name": "Florida",
+  "abbr": "FL",
+  "lastChecked": "2026-12-28",
+  "agency": "county tax collector",
+  "taxName": "Sales tax",
+  "stateRate": 0.06,
+  "base": "price",
+  "localCap": 5000,
+  "localityLabel": "County you live in",
+  "localities": [
+   {
+    "id": "alachua",
+    "name": "Alachua County",
+    "rate": 0.015
+   },
+   {
+    "id": "baker",
+    "name": "Baker County",
+    "rate": 0.01
+   },
+   {
+    "id": "bay",
+    "name": "Bay County",
+    "rate": 0.01
+   },
+   {
+    "id": "bradford",
+    "name": "Bradford County",
+    "rate": 0.01
+   },
+   {
+    "id": "brevard",
+    "name": "Brevard County",
+    "rate": 0.01
+   },
+   {
+    "id": "broward",
+    "name": "Broward County",
+    "rate": 0.0125
+   },
+   {
+    "id": "calhoun",
+    "name": "Calhoun County",
+    "rate": 0.015
+   },
+   {
+    "id": "charlotte",
+    "name": "Charlotte County",
+    "rate": 0.01
+   },
+   {
+    "id": "citrus",
+    "name": "Citrus County",
+    "rate": 0.0
+   },
+   {
+    "id": "clay",
+    "name": "Clay County",
+    "rate": 0.015
+   },
+   {
+    "id": "collier",
+    "name": "Collier County",
+    "rate": 0.0
+   },
+   {
+    "id": "columbia",
+    "name": "Columbia County",
+    "rate": 0.015
+   },
+   {
+    "id": "desoto",
+    "name": "DeSoto County",
+    "rate": 0.015
+   },
+   {
+    "id": "dixie",
+    "name": "Dixie County",
+    "rate": 0.01
+   },
+   {
+    "id": "duval",
+    "name": "Duval County",
+    "rate": 0.015
+   },
+   {
+    "id": "escambia",
+    "name": "Escambia County",
+    "rate": 0.015
+   },
+   {
+    "id": "flagler",
+    "name": "Flagler County",
+    "rate": 0.01
+   },
+   {
+    "id": "franklin",
+    "name": "Franklin County",
+    "rate": 0.015
+   },
+   {
+    "id": "gadsden",
+    "name": "Gadsden County",
+    "rate": 0.02
+   },
+   {
+    "id": "gilchrist",
+    "name": "Gilchrist County",
+    "rate": 0.02
+   },
+   {
+    "id": "glades",
+    "name": "Glades County",
+    "rate": 0.01
+   },
+   {
+    "id": "gulf",
+    "name": "Gulf County",
+    "rate": 0.015
+   },
+   {
+    "id": "hamilton",
+    "name": "Hamilton County",
+    "rate": 0.02
+   },
+   {
+    "id": "hardee",
+    "name": "Hardee County",
+    "rate": 0.01
+   },
+   {
+    "id": "hendry",
+    "name": "Hendry County",
+    "rate": 0.015
+   },
+   {
+    "id": "hernando",
+    "name": "Hernando County",
+    "rate": 0.005
+   },
+   {
+    "id": "highlands",
+    "name": "Highlands County",
+    "rate": 0.015
+   },
+   {
+    "id": "hillsborough",
+    "name": "Hillsborough County",
+    "rate": 0.015
+   },
+   {
+    "id": "holmes",
+    "name": "Holmes County",
+    "rate": 0.015
+   },
+   {
+    "id": "indian-river",
+    "name": "Indian River County",
+    "rate": 0.01
+   },
+   {
+    "id": "jackson",
+    "name": "Jackson County",
+    "rate": 0.015
+   },
+   {
+    "id": "jefferson",
+    "name": "Jefferson County",
+    "rate": 0.01
+   },
+   {
+    "id": "lafayette",
+    "name": "Lafayette County",
+    "rate": 0.01
+   },
+   {
+    "id": "lake",
+    "name": "Lake County",
+    "rate": 0.01
+   },
+   {
+    "id": "lee",
+    "name": "Lee County",
+    "rate": 0.005
+   },
+   {
+    "id": "leon",
+    "name": "Leon County",
+    "rate": 0.015
+   },
+   {
+    "id": "levy",
+    "name": "Levy County",
+    "rate": 0.01
+   },
+   {
+    "id": "liberty",
+    "name": "Liberty County",
+    "rate": 0.015
+   },
+   {
+    "id": "madison",
+    "name": "Madison County",
+    "rate": 0.015
+   },
+   {
+    "id": "manatee",
+    "name": "Manatee County",
+    "rate": 0.01
+   },
+   {
+    "id": "marion",
+    "name": "Marion County",
+    "rate": 0.015
+   },
+   {
+    "id": "martin",
+    "name": "Martin County",
+    "rate": 0.005
+   },
+   {
+    "id": "miami-dade",
+    "name": "Miami-Dade County",
+    "rate": 0.01
+   },
+   {
+    "id": "monroe",
+    "name": "Monroe County",
+    "rate": 0.015
+   },
+   {
+    "id": "nassau",
+    "name": "Nassau County",
+    "rate": 0.01
+   },
+   {
+    "id": "okaloosa",
+    "name": "Okaloosa County",
+    "rate": 0.01
+   },
+   {
+    "id": "okeechobee",
+    "name": "Okeechobee County",
+    "rate": 0.01
+   },
+   {
+    "id": "orange",
+    "name": "Orange County",
+    "rate": 0.005
+   },
+   {
+    "id": "osceola",
+    "name": "Osceola County",
+    "rate": 0.015
+   },
+   {
+    "id": "palm-beach",
+    "name": "Palm Beach County",
+    "rate": 0.005
+   },
+   {
+    "id": "pasco",
+    "name": "Pasco County",
+    "rate": 0.01
+   },
+   {
+    "id": "pinellas",
+    "name": "Pinellas County",
+    "rate": 0.01
+   },
+   {
+    "id": "polk",
+    "name": "Polk County",
+    "rate": 0.01
+   },
+   {
+    "id": "putnam",
+    "name": "Putnam County",
+    "rate": 0.01
+   },
+   {
+    "id": "st-johns",
+    "name": "St. Johns County",
+    "rate": 0.005
+   },
+   {
+    "id": "st-lucie",
+    "name": "St. Lucie County",
+    "rate": 0.01
+   },
+   {
+    "id": "santa-rosa",
+    "name": "Santa Rosa County",
+    "rate": 0.01
+   },
+   {
+    "id": "sarasota",
+    "name": "Sarasota County",
+    "rate": 0.01
+   },
+   {
+    "id": "seminole",
+    "name": "Seminole County",
+    "rate": 0.01
+   },
+   {
+    "id": "sumter",
+    "name": "Sumter County",
+    "rate": 0.01
+   },
+   {
+    "id": "suwannee",
+    "name": "Suwannee County",
+    "rate": 0.01
+   },
+   {
+    "id": "taylor",
+    "name": "Taylor County",
+    "rate": 0.01
+   },
+   {
+    "id": "union",
+    "name": "Union County",
+    "rate": 0.01
+   },
+   {
+    "id": "volusia",
+    "name": "Volusia County",
+    "rate": 0.005
+   },
+   {
+    "id": "wakulla",
+    "name": "Wakulla County",
+    "rate": 0.015
+   },
+   {
+    "id": "walton",
+    "name": "Walton County",
+    "rate": 0.01
+   },
+   {
+    "id": "washington",
+    "name": "Washington County",
+    "rate": 0.015
+   }
+  ],
+  "defaultLocality": "miami-dade",
+  "localityNote": "County rates for 2027. The county part only applies to the first $5,000 of the price.",
+  "deals": {
+   "private": {
+    "kind": "full"
+   },
+   "family-sale": {
+    "kind": "full",
+    "why": "Florida taxes a sale to a relative like any other sale. Transfers of marital property between spouses are the exception."
+   },
+   "family-gift": {
+    "kind": "exempt",
+    "why": "A gift is not taxed if nothing is paid and you do not take over a loan on the car. It does not have to come from family. You claim it on the title application."
+   },
+   "other-gift": {
+    "kind": "exempt",
+    "why": "A gift is not taxed if nothing is paid and you do not take over a loan on the car. It does not have to come from family. You claim it on the title application."
+   }
+  },
+  "titleFees": [
+   {
+    "label": "Title transfer (electronic title)",
+    "amount": 75.25,
+    "source": 1
+   }
+  ],
+  "registrationLabel": "License plate",
+  "registration": [
+   {
+    "id": "new-mid",
+    "label": "New plate, car 2,500 to 3,499 lb",
+    "items": [
+     {
+      "label": "First-time registration fee",
+      "amount": 225,
+      "source": 1
+     },
+     {
+      "label": "New plate",
+      "amount": 28,
+      "source": 1
+     },
+     {
+      "label": "One-year registration",
+      "amount": 36.1,
+      "source": 2
+     }
+    ]
+   },
+   {
+    "id": "new-heavy",
+    "label": "New plate, car 3,500 lb or more",
+    "items": [
+     {
+      "label": "First-time registration fee",
+      "amount": 225,
+      "source": 1
+     },
+     {
+      "label": "New plate",
+      "amount": 28,
+      "source": 1
+     },
+     {
+      "label": "One-year registration",
+      "amount": 46.1,
+      "source": 2
+     }
+    ]
+   },
+   {
+    "id": "new-light",
+    "label": "New plate, car under 2,500 lb",
+    "items": [
+     {
+      "label": "First-time registration fee",
+      "amount": 225,
+      "source": 1
+     },
+     {
+      "label": "New plate",
+      "amount": 28,
+      "source": 1
+     },
+     {
+      "label": "One-year registration",
+      "amount": 28.1,
+      "source": 2
+     }
+    ]
+   },
+   {
+    "id": "move",
+    "label": "Moving a plate I already have",
+    "items": [
+     {
+      "label": "Plate transfer fee",
+      "amount": 4.1,
+      "source": 3
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "notIncluded": "Small county service charges, a $2.50 paper title, and any weight difference when you move a plate.",
+  "deadline": {
+   "days": "30 days",
+   "text": "Transfer the title within 30 calendar days of the sale. After that there is a $20 late penalty."
+  },
+  "papers": [
+   "The title, with the transfer section completed by the seller",
+   "A bill of sale showing the price",
+   "Proof of Florida insurance",
+   "Photo ID",
+   "A VIN check if the title is from another state",
+   "Form HSMV 82040 to claim a gift exemption"
+  ],
+  "seller": [
+   "Complete the transfer section of the title.",
+   "File a Notice of Sale (HSMV 82050) so the car is no longer in your name.",
+   "Take your license plate off. It stays with you."
+  ],
+  "how": [
+   "Florida charges 6% on the full price. Most counties add their own surtax, but only on the first $5,000, so it never adds more than $100.",
+   "The $225 first-time registration fee is what surprises people. You pay it when you have no Florida plate to move to the car."
+  ],
+  "sources": [
+   {
+    "title": "Florida DOR: Sales tax on motor vehicles (GT-800030)",
+    "url": "https://floridarevenue.com/forms_library/current/gt800030.pdf"
+   },
+   {
+    "title": "FLHSMV: Fees",
+    "url": "https://www.flhsmv.gov/fees"
+   },
+   {
+    "title": "Pinellas County Tax Collector: Registration fees",
+    "url": "https://pinellastaxcollector.gov/fees"
+   },
+   {
+    "title": "Clay County Tax Collector: Buying from an individual",
+    "url": "https://claycountytax.com/vehicles/vehicle_purchased_from_an_individual.php"
+   },
+   {
+    "title": "Florida DOR: 2027 county surtax rates (DR-15DSS)",
+    "url": "https://www.floridarevenue.com/Forms_library/current/dr15dss_27.pdf"
+   },
+   {
+    "title": "FLHSMV: Sales tax on title transfers (TL-08)",
+    "url": "https://www.flhsmv.gov/pdf/proc/tl/tl-08.pdf"
+   }
+  ]
+ },
+ {
+  "slug": "georgia",
+  "name": "Georgia",
+  "abbr": "GA",
+  "lastChecked": "2026-12-28",
+  "agency": "County Tag Office",
+  "taxName": "Title Ad Valorem Tax (TAVT)",
+  "stateRate": 0.07,
+  "base": "book",
+  "bookLabel": "Georgia’s value for the car",
+  "bookHint": "Georgia taxes its own value, not what you paid. Look yours up in the state’s TAVT estimator.",
+  "bookUrl": "https://dor.georgia.gov/tavt-calculator",
+  "localityLabel": null,
+  "localities": [],
+  "localityNote": "The rate is the same in every county.",
+  "deals": {
+   "private": {
+    "kind": "full"
+   },
+   "family-sale": {
+    "kind": "reduced",
+    "rate": 0.005,
+    "why": "Immediate family pays 0.5% instead of 7%: spouse, parent, child, sibling, grandparent or grandchild. The car must already have a Georgia title with this tax paid. You both sign form MV-16."
+   },
+   "family-gift": {
+    "kind": "reduced",
+    "rate": 0.005,
+    "why": "Immediate family pays 0.5% instead of 7%: spouse, parent, child, sibling, grandparent or grandchild. The car must already have a Georgia title with this tax paid. You both sign form MV-16."
+   },
+   "other-gift": {
+    "kind": "full",
+    "why": "Georgia taxes the car’s value, so a gift from someone outside your immediate family is taxed in full."
+   }
+  },
+  "titleFees": [
+   {
+    "label": "Title",
+    "amount": 18,
+    "source": 2
+   }
+  ],
+  "registrationLabel": "Registration",
+  "registration": [
+   {
+    "id": "tag",
+    "label": "One-year registration",
+    "items": [
+     {
+      "label": "License plate registration",
+      "amount": 20,
+      "source": 2
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "id": "ev",
+    "label": "Fully electric car",
+    "item": {
+     "label": "Alternative fuel fee, one year",
+     "amount": 238.59,
+     "source": 3
+    },
+    "notFor": []
+   }
+  ],
+  "notIncluded": "Late penalties, special plates and an emissions test where your county needs one.",
+  "deadline": {
+   "days": "7 days",
+   "text": "Georgia asks buyers to title and register the car within 7 days. If the tax is not paid within 30 days, a 10% penalty is added, then 1% a month."
+  },
+  "papers": [
+   "The original title, signed over to you",
+   "Form MV-1, the title and tag application",
+   "A Georgia driver’s license or ID",
+   "Proof of insurance",
+   "An emissions certificate, if your county needs one",
+   "Form MV-16 for a family transfer"
+  ],
+  "seller": [
+   "Complete and sign the back of the original title.",
+   "Cancel your registration online with DRIVES, or with form MV-18J at the County Tag Office."
+  ],
+  "how": [
+   "Georgia has no yearly car tax on most cars. You pay one larger tax, called TAVT, each time a car changes hands.",
+   "For a used car, the state uses the value in its own assessment manual. A bargain price does not lower the tax."
+  ],
+  "sources": [
+   {
+    "title": "Georgia DOR: TAVT rates",
+    "url": "https://dor.georgia.gov/motor-vehicles/vehicle-taxes-title-ad-valorem-tax-tavt-and-annual-ad-valorem-tax"
+   },
+   {
+    "title": "Georgia DOR: How the value is set",
+    "url": "https://dor.georgia.gov/title-ad-valorem-tax-tavt-faq"
+   },
+   {
+    "title": "Georgia DOR: Fees and penalties",
+    "url": "https://dor.georgia.gov/motor-vehicle-fees-and-penalties"
+   },
+   {
+    "title": "Georgia DOR: Alternative fuel fees, July 2026",
+    "url": "https://dor.georgia.gov/alternative-fuel-and-low-speed-vehicles-annual-licensing-fees-july-2026"
+   },
+   {
+    "title": "Georgia DOR: Family affidavit (MV-16)",
+    "url": "https://dor.georgia.gov/mv-16-affidavit-certify-immediate-family-relationship"
+   },
+   {
+    "title": "Georgia DOR: Buying in a casual sale",
+    "url": "https://dor.georgia.gov/get-georgia-title"
+   }
+  ]
+ },
+ {
+  "slug": "ohio",
+  "name": "Ohio",
+  "abbr": "OH",
+  "lastChecked": "2026-12-28",
+  "agency": "county title office",
+  "taxName": "Sales tax",
+  "stateRate": 0.0575,
+  "base": "price",
+  "localityLabel": "County you live in",
+  "localities": [
+   {
+    "id": "adams",
+    "name": "Adams County",
+    "rate": 0.015
+   },
+   {
+    "id": "allen",
+    "name": "Allen County",
+    "rate": 0.011
+   },
+   {
+    "id": "ashland",
+    "name": "Ashland County",
+    "rate": 0.0125
+   },
+   {
+    "id": "ashtabula",
+    "name": "Ashtabula County",
+    "rate": 0.01
+   },
+   {
+    "id": "athens",
+    "name": "Athens County",
+    "rate": 0.015
+   },
+   {
+    "id": "auglaize",
+    "name": "Auglaize County",
+    "rate": 0.015
+   },
+   {
+    "id": "belmont",
+    "name": "Belmont County",
+    "rate": 0.015
+   },
+   {
+    "id": "brown",
+    "name": "Brown County",
+    "rate": 0.0125
+   },
+   {
+    "id": "butler",
+    "name": "Butler County",
+    "rate": 0.0075
+   },
+   {
+    "id": "carroll",
+    "name": "Carroll County",
+    "rate": 0.01
+   },
+   {
+    "id": "champaign",
+    "name": "Champaign County",
+    "rate": 0.015
+   },
+   {
+    "id": "clark",
+    "name": "Clark County",
+    "rate": 0.015
+   },
+   {
+    "id": "clermont",
+    "name": "Clermont County",
+    "rate": 0.01
+   },
+   {
+    "id": "clinton",
+    "name": "Clinton County",
+    "rate": 0.015
+   },
+   {
+    "id": "columbiana",
+    "name": "Columbiana County",
+    "rate": 0.015
+   },
+   {
+    "id": "coshocton",
+    "name": "Coshocton County",
+    "rate": 0.02
+   },
+   {
+    "id": "crawford",
+    "name": "Crawford County",
+    "rate": 0.015
+   },
+   {
+    "id": "cuyahoga",
+    "name": "Cuyahoga County",
+    "rate": 0.0225
+   },
+   {
+    "id": "darke",
+    "name": "Darke County",
+    "rate": 0.015
+   },
+   {
+    "id": "defiance",
+    "name": "Defiance County",
+    "rate": 0.01
+   },
+   {
+    "id": "delaware",
+    "name": "Delaware County",
+    "rate": 0.0125
+   },
+   {
+    "id": "erie",
+    "name": "Erie County",
+    "rate": 0.01
+   },
+   {
+    "id": "fairfield",
+    "name": "Fairfield County",
+    "rate": 0.01
+   },
+   {
+    "id": "fayette",
+    "name": "Fayette County",
+    "rate": 0.015
+   },
+   {
+    "id": "franklin",
+    "name": "Franklin County",
+    "rate": 0.0225
+   },
+   {
+    "id": "fulton",
+    "name": "Fulton County",
+    "rate": 0.015
+   },
+   {
+    "id": "gallia",
+    "name": "Gallia County",
+    "rate": 0.015
+   },
+   {
+    "id": "geauga",
+    "name": "Geauga County",
+    "rate": 0.01
+   },
+   {
+    "id": "greene",
+    "name": "Greene County",
+    "rate": 0.01
+   },
+   {
+    "id": "guernsey",
+    "name": "Guernsey County",
+    "rate": 0.015
+   },
+   {
+    "id": "hamilton",
+    "name": "Hamilton County",
+    "rate": 0.0205
+   },
+   {
+    "id": "hancock",
+    "name": "Hancock County",
+    "rate": 0.01
+   },
+   {
+    "id": "hardin",
+    "name": "Hardin County",
+    "rate": 0.015
+   },
+   {
+    "id": "harrison",
+    "name": "Harrison County",
+    "rate": 0.015
+   },
+   {
+    "id": "henry",
+    "name": "Henry County",
+    "rate": 0.015
+   },
+   {
+    "id": "highland",
+    "name": "Highland County",
+    "rate": 0.015
+   },
+   {
+    "id": "hocking",
+    "name": "Hocking County",
+    "rate": 0.015
+   },
+   {
+    "id": "holmes",
+    "name": "Holmes County",
+    "rate": 0.0125
+   },
+   {
+    "id": "huron",
+    "name": "Huron County",
+    "rate": 0.015
+   },
+   {
+    "id": "jackson",
+    "name": "Jackson County",
+    "rate": 0.015
+   },
+   {
+    "id": "jefferson",
+    "name": "Jefferson County",
+    "rate": 0.015
+   },
+   {
+    "id": "knox",
+    "name": "Knox County",
+    "rate": 0.015
+   },
+   {
+    "id": "lake",
+    "name": "Lake County",
+    "rate": 0.015
+   },
+   {
+    "id": "lawrence",
+    "name": "Lawrence County",
+    "rate": 0.015
+   },
+   {
+    "id": "licking",
+    "name": "Licking County",
+    "rate": 0.015
+   },
+   {
+    "id": "logan",
+    "name": "Logan County",
+    "rate": 0.015
+   },
+   {
+    "id": "lorain",
+    "name": "Lorain County",
+    "rate": 0.0075
+   },
+   {
+    "id": "lucas",
+    "name": "Lucas County",
+    "rate": 0.02
+   },
+   {
+    "id": "madison",
+    "name": "Madison County",
+    "rate": 0.0125
+   },
+   {
+    "id": "mahoning",
+    "name": "Mahoning County",
+    "rate": 0.0175
+   },
+   {
+    "id": "marion",
+    "name": "Marion County",
+    "rate": 0.015
+   },
+   {
+    "id": "medina",
+    "name": "Medina County",
+    "rate": 0.01
+   },
+   {
+    "id": "meigs",
+    "name": "Meigs County",
+    "rate": 0.015
+   },
+   {
+    "id": "mercer",
+    "name": "Mercer County",
+    "rate": 0.015
+   },
+   {
+    "id": "miami",
+    "name": "Miami County",
+    "rate": 0.0125
+   },
+   {
+    "id": "monroe",
+    "name": "Monroe County",
+    "rate": 0.015
+   },
+   {
+    "id": "montgomery",
+    "name": "Montgomery County",
+    "rate": 0.0175
+   },
+   {
+    "id": "morgan",
+    "name": "Morgan County",
+    "rate": 0.015
+   },
+   {
+    "id": "morrow",
+    "name": "Morrow County",
+    "rate": 0.015
+   },
+   {
+    "id": "muskingum",
+    "name": "Muskingum County",
+    "rate": 0.015
+   },
+   {
+    "id": "noble",
+    "name": "Noble County",
+    "rate": 0.015
+   },
+   {
+    "id": "ottawa",
+    "name": "Ottawa County",
+    "rate": 0.0125
+   },
+   {
+    "id": "paulding",
+    "name": "Paulding County",
+    "rate": 0.015
+   },
+   {
+    "id": "perry",
+    "name": "Perry County",
+    "rate": 0.015
+   },
+   {
+    "id": "pickaway",
+    "name": "Pickaway County",
+    "rate": 0.015
+   },
+   {
+    "id": "pike",
+    "name": "Pike County",
+    "rate": 0.015
+   },
+   {
+    "id": "portage",
+    "name": "Portage County",
+    "rate": 0.0125
+   },
+   {
+    "id": "preble",
+    "name": "Preble County",
+    "rate": 0.015
+   },
+   {
+    "id": "putnam",
+    "name": "Putnam County",
+    "rate": 0.0125
+   },
+   {
+    "id": "richland",
+    "name": "Richland County",
+    "rate": 0.0125
+   },
+   {
+    "id": "ross",
+    "name": "Ross County",
+    "rate": 0.015
+   },
+   {
+    "id": "sandusky",
+    "name": "Sandusky County",
+    "rate": 0.015
+   },
+   {
+    "id": "scioto",
+    "name": "Scioto County",
+    "rate": 0.015
+   },
+   {
+    "id": "seneca",
+    "name": "Seneca County",
+    "rate": 0.015
+   },
+   {
+    "id": "shelby",
+    "name": "Shelby County",
+    "rate": 0.015
+   },
+   {
+    "id": "stark",
+    "name": "Stark County",
+    "rate": 0.0075
+   },
+   {
+    "id": "summit",
+    "name": "Summit County",
+    "rate": 0.01
+   },
+   {
+    "id": "trumbull",
+    "name": "Trumbull County",
+    "rate": 0.01
+   },
+   {
+    "id": "tuscarawas",
+    "name": "Tuscarawas County",
+    "rate": 0.01
+   },
+   {
+    "id": "union",
+    "name": "Union County",
+    "rate": 0.0125
+   },
+   {
+    "id": "van-wert",
+    "name": "Van Wert County",
+    "rate": 0.015
+   },
+   {
+    "id": "vinton",
+    "name": "Vinton County",
+    "rate": 0.015
+   },
+   {
+    "id": "warren",
+    "name": "Warren County",
+    "rate": 0.015
+   },
+   {
+    "id": "washington",
+    "name": "Washington County",
+    "rate": 0.015
+   },
+   {
+    "id": "wayne",
+    "name": "Wayne County",
+    "rate": 0.0075
+   },
+   {
+    "id": "williams",
+    "name": "Williams County",
+    "rate": 0.015
+   },
+   {
+    "id": "wood",
+    "name": "Wood County",
+    "rate": 0.01
+   },
+   {
+    "id": "wyandot",
+    "name": "Wyandot County",
+    "rate": 0.015
+   }
+  ],
+  "defaultLocality": "franklin",
+  "localityNote": "County rates in effect since October 1, 2026.",
+  "deals": {
+   "private": {
+    "kind": "full"
+   },
+   "family-sale": {
+    "kind": "full",
+    "why": "Ohio has no general discount for relatives. If money changes hands, it is taxed like any other sale."
+   },
+   "family-gift": {
+    "kind": "exempt",
+    "unofficial": true,
+    "why": "Ohio taxes sales, so a true gift should owe no sales tax. We did not find this stated on an official Ohio page, so confirm it with the title office before you go."
+   },
+   "other-gift": {
+    "kind": "exempt",
+    "unofficial": true,
+    "why": "Ohio taxes sales, so a true gift should owe no sales tax. We did not find this stated on an official Ohio page, so confirm it with the title office before you go."
+   }
+  },
+  "titleFees": [
+   {
+    "label": "Title",
+    "amount": 18,
+    "source": 0
+   }
+  ],
+  "registrationLabel": "License plate",
+  "registration": [
+   {
+    "id": "new",
+    "label": "New one-year registration",
+    "items": [
+     {
+      "label": "Registration",
+      "amount": 36,
+      "source": 0
+     },
+     {
+      "label": "Deputy registrar fee",
+      "amount": 8,
+      "source": 0
+     }
+    ]
+   },
+   {
+    "id": "move",
+    "label": "Moving plates I already have",
+    "items": [
+     {
+      "label": "Plate and registration transfer",
+      "amount": 9,
+      "source": 0
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "id": "hybrid",
+    "label": "Hybrid",
+    "item": {
+     "label": "Hybrid fee, one year",
+     "amount": 100,
+     "source": 0
+    },
+    "only": [
+     "new"
+    ],
+    "group": "fuel"
+   },
+   {
+    "id": "phev",
+    "label": "Plug-in hybrid",
+    "item": {
+     "label": "Plug-in hybrid fee, one year",
+     "amount": 150,
+     "source": 0
+    },
+    "only": [
+     "new"
+    ],
+    "group": "fuel"
+   },
+   {
+    "id": "ev",
+    "label": "Fully electric",
+    "item": {
+     "label": "Electric vehicle fee, one year",
+     "amount": 200,
+     "source": 0
+    },
+    "only": [
+     "new"
+    ],
+    "group": "fuel"
+   }
+  ],
+  "notIncluded": "Local permissive tax of up to $30 a year, notary fees, and the $23 title fee some counties may charge.",
+  "deadline": {
+   "days": "30 days",
+   "text": "Transfer the title within 30 days of the sale. After that the title office adds a $5 late fee."
+  },
+  "papers": [
+   "The original title, signed over to you. Copies are not accepted",
+   "The seller’s signature, notarized",
+   "Form BMV 3770 instead, if the title is electronic",
+   "A driver’s license or state ID",
+   "Social Security numbers for buyer and seller",
+   "A VIN inspection if the title is from another state"
+  ],
+  "seller": [
+   "Fill in the price, the buyer and the mileage on the back of the title, but wait to sign.",
+   "Sign in front of a notary or a title office clerk.",
+   "For an electronic title, both of you complete form BMV 3770."
+  ],
+  "how": [
+   "Ohio charges 5.75% and every county adds its own rate. What counts is the county you live in, not where the seller lives.",
+   "You pay the tax at a county title office, then register the car at a deputy registrar. They are two separate visits."
+  ],
+  "sources": [
+   {
+    "title": "Ohio BMV: Document fees",
+    "url": "https://bmv.ohio.gov/doc-fees.aspx"
+   },
+   {
+    "title": "Ohio BMV: Titling a used vehicle",
+    "url": "https://bmv.ohio.gov/titles-new.aspx"
+   },
+   {
+    "title": "Ohio Revised Code 4505.06",
+    "url": "https://codes.ohio.gov/ohio-revised-code/section-4505.06"
+   },
+   {
+    "title": "Ohio Department of Taxation: County rates",
+    "url": "https://dam.assets.ohio.gov/image/upload/v1755101156/tax.ohio.gov/tax_analysis/tax_data_series/sales_and_use/Sales%20Tax%20Maps/October_2025_sales_tax_rate_map.pdf"
+   },
+   {
+    "title": "Ohio Department of Taxation: October 2026 change",
+    "url": "https://content.govdelivery.com/accounts/OHTAX/bulletins/422dcc2"
+   }
+  ]
+ },
+ {
+  "slug": "texas",
+  "name": "Texas",
+  "abbr": "TX",
+  "lastChecked": "2026-12-28",
+  "agency": "county tax office",
+  "taxName": "Motor vehicle sales tax",
+  "stateRate": 0.0625,
+  "base": "price-or-book",
+  "bookShare": 0.8,
+  "bookLabel": "Texas’s value for the car (SPV)",
+  "bookHint": "If you pay less than 80% of the standard presumptive value, Texas taxes 80% of that value instead. Look yours up with the VIN.",
+  "bookUrl": "https://www.txdmv.gov/standard-presumptive-calculator",
+  "localityLabel": null,
+  "localities": [],
+  "localityNote": "The tax rate is the same in every county.",
+  "deals": {
+   "private": {
+    "kind": "full"
+   },
+   "family-sale": {
+    "kind": "full",
+    "why": "If any money changes hands, Texas taxes it like any other sale, even between parent and child."
+   },
+   "family-gift": {
+    "kind": "flat",
+    "amount": 10,
+    "why": "A gift from close family costs a flat $10: spouse, parent, child, sibling, grandparent, grandchild, in-laws and step-parents or children. You both sign form 14-317."
+   },
+   "other-gift": {
+    "kind": "full",
+    "why": "A gift from anyone else, including an aunt, uncle, cousin or friend, is taxed as a sale on 80% of the state’s value."
+   }
+  },
+  "titleFees": [
+   {
+    "label": "Title application",
+    "amount": 33,
+    "source": 2
+   }
+  ],
+  "registrationLabel": "Is the registration still valid?",
+  "registration": [
+   {
+    "id": "expired",
+    "label": "No, I need a new one",
+    "when": "When registration has expired",
+    "items": [
+     {
+      "label": "One-year registration (up to 6,000 lb)",
+      "amount": 50.75,
+      "source": 3
+     },
+     {
+      "label": "State add-ons",
+      "amount": 13.25,
+      "source": 3
+     }
+    ]
+   },
+   {
+    "id": "current",
+    "label": "Yes, it is up to date",
+    "when": "When registration is still valid",
+    "items": [
+     {
+      "label": "Registration transfer",
+      "amount": 2.5,
+      "source": 2
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "notIncluded": "County registration fees of up to $31.50 a year. The title costs $28 instead of $33 in some counties.",
+  "deadline": {
+   "days": "30 days",
+   "text": "Transfer the title and pay the tax within 30 days. Paying late adds a 5% penalty, or 10% after another 30 days."
+  },
+  "papers": [
+   "The title, signed and dated by the seller",
+   "Form 130-U, signed by both of you, with the sale price",
+   "Proof of liability insurance",
+   "A release of lien, if there was a loan on the car",
+   "Form 14-317 for a family gift, notarized",
+   "Form 14-128 if you use an appraisal to lower the taxed value"
+  ],
+  "seller": [
+   "Sign and date the title, with the odometer reading.",
+   "Sign form 130-U with the buyer.",
+   "File a Vehicle Transfer Notification within 30 days, so tickets and tolls stop coming to you.",
+   "Take your plates off. They do not go with the car."
+  ],
+  "how": [
+   "Texas charges 6.25% with no city or county tax on top.",
+   "On a private sale, the state checks your price against its own value for the car. Paying well under that value does not lower the tax unless you get a certified appraisal within 30 days."
+  ],
+  "sources": [
+   {
+    "title": "Texas Comptroller: Motor vehicle tax",
+    "url": "https://www.comptroller.texas.gov/taxes/motor-vehicle/sales-use.php"
+   },
+   {
+    "title": "Texas Comptroller: Private sales and SPV",
+    "url": "https://comptroller.texas.gov/taxes/motor-vehicle/private-party-spv.php"
+   },
+   {
+    "title": "Tarrant County: Title fees",
+    "url": "https://www.tarrantcountytx.gov/en/tax/motor-vehicle/FAQs-Motor-Vehicle-Titles/title-fees.html"
+   },
+   {
+    "title": "TxDMV: Register your vehicle",
+    "url": "https://www.txdmv.gov/motorists/register-your-vehicle"
+   },
+   {
+    "title": "Texas Comptroller: Gifts",
+    "url": "https://comptroller.texas.gov/taxes/publications/96-254/gift.php"
+   },
+   {
+    "title": "TxDMV: Buying or selling a vehicle",
+    "url": "https://www.txdmv.gov/motorists/buying-or-selling-a-vehicle"
+   }
+  ]
+ }
+]

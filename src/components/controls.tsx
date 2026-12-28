@@ -9,24 +9,46 @@ export function Chevron() {
   );
 }
 
-export interface RegionLike {
+/** Label above a native pop-up menu. */
+export function SelectField(props: {
   id: string;
   label: string;
-  country: string;
+  value: string;
+  options: { id: string; label: string }[];
+  hint?: ReactNode;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div className="field">
+      <label className="field-head" htmlFor={props.id}>{props.label}</label>
+      <span className="popup">
+        <select id={props.id} value={props.value} onChange={(e) => props.onChange(e.target.value)}>
+          {props.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+        </select>
+        <Chevron />
+      </span>
+      {props.hint && <p className="note field-hint">{props.hint}</p>}
+    </div>
+  );
 }
 
-/** Region options, countries first and US states grouped. */
-export function RegionOptions({ regions }: { regions: RegionLike[] }) {
-  const isState = (r: RegionLike) => r.country === 'us' && r.id !== 'united-states';
+/** A dollar amount typed by hand. Keeps the raw text so it can be cleared. */
+export function MoneyInput(props: { id?: string; label?: string; value: string; placeholder?: string; onChange: (v: string) => void }) {
   return (
-    <>
-      <optgroup label="Countries">
-        {regions.filter((r) => !isState(r)).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-      </optgroup>
-      <optgroup label="US states">
-        {regions.filter(isState).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-      </optgroup>
-    </>
+    <span className="money">
+      <span aria-hidden="true">$</span>
+      <input
+        id={props.id}
+        className="number"
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        aria-label={props.label}
+        placeholder={props.placeholder}
+        value={props.value === '' ? '' : Number(props.value).toLocaleString('en-US')}
+        onChange={(e) => props.onChange(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+      />
+    </span>
   );
 }
 
