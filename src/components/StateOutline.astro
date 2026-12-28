@@ -1,0 +1,13 @@
+---
+import outlines from '../data/outlines.json';
+/** The state's shape, from US Census Bureau boundaries (us-atlas). Decorative: the name is always next to it. */
+interface Props {
+  slug: string;
+  class?: string;
+}
+const { slug, class: className } = Astro.props;
+const d = (outlines as Record<string, string>)[slug];
+if (!d) throw new Error(`[outline] no shape for ${slug}`);
+---
+
+<svg class:list={['outline', className]} viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d={d}></path></svg>

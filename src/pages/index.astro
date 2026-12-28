@@ -1,125 +1,109 @@
 ---
 import Base from '../layouts/Base.astro';
 import HomeCalculator from '../components/HomeCalculator.tsx';
-import ApplianceBars from '../components/ApplianceBars.astro';
-import StateMap from '../components/StateMap.astro';
 import Faq from '../components/Faq.astro';
-import { appliances, getAppliance, nationalRate, rates } from '../data/load';
-import { computeCost, formatMoney } from '../lib/calc';
-import { applianceCost } from '../lib/page';
-import { cheapestState, dearestState, lastChecked } from '../lib/regions';
-import { longDate, monthYear, placeName, rateText, subject } from '../lib/text';
-import { faqLd } from '../lib/seo';
+import StateOutline from '../components/StateOutline.astro';
+import { states, lastChecked } from '../data/load';
+import { calculate, dollars, money, percent } from '../lib/calc';
+import { EXAMPLE_PRICE, longDate } from '../lib/text';
+import { faqLd, SITE_NAME } from '../lib/seo';
 
-const us = nationalRate('us')!;
-const uk = nationalRate('uk')!;
-const pilot = getAppliance('dehumidifier')!;
-const low = applianceCost(pilot, cheapestState).costPerMonth;
-const high = applianceCost(pilot, dearestState).costPerMonth;
-const worked = computeCost({ watts: pilot.watts.typical, hoursPerDay: pilot.hoursPerDayDefault, kwhRate: us.kwhRate });
-const usd = (n: number) => formatMoney(n, 'USD');
-const cheapName = cheapestState.regionName;
-const dearName = dearestState.regionName;
-
-const heroAppliances = appliances.map((a) => ({
-  slug: a.slug,
-  subject: subject(a),
-  watts: a.watts.typical,
-  hours: a.hoursPerDayDefault,
-  kwhPerDay: a.kwhPerDayTypical ?? null,
-}));
-const heroRegions = rates.map((r) => ({
-  id: r.region,
-  label: r.regionName,
-  place: placeName(r),
-  country: r.country,
-  kwhRate: r.kwhRate,
-  currency: r.currency,
-}));
+const rows = states
+  .map((s) => ({ s, r: calculate(s, { deal: 'private', price: EXAMPLE_PRICE }), place: s.localities.find((l) => l.id === s.defaultLocality) }))
+  .sort((a, b) => b.r.total - a.r.total);
+const most = rows[0].r.total;
+const tx = calculate(states.find((s) => s.slug === 'texas')!, { deal: 'private', price: 5000, value: 10000 });
 
 const faqs = [
   {
-    q: 'How accurate are these figures?',
-    a: 'They are estimates. Each one combines a typical wattage or daily energy use with the published average electricity price for the region. Your model, your habits and your tariff will move the number, so every page has a calculator for your own figures.',
+    q: 'Do I pay sales tax when I buy a car from a private seller?',
+    a: `In all ${states.length} states here, yes. You pay it to the state or county when you transfer the title, not to the seller. In California, Florida and Ohio it is based on the price, in Georgia on the state’s own value for the car, and in Texas on whichever is higher: the price or 80% of the state’s value.`,
   },
   {
-    q: 'Which home appliances cost the most to run?',
-    a: 'The ones that make heat or cold, or move a lot of energy: EV charging, air conditioners, pool pumps, space heaters and hot tubs. Refrigerators run all day but use far less than most people expect.',
+    q: 'Can I write a lower price on the bill of sale?',
+    a: 'No. That is tax fraud, and it often does not work: Georgia ignores the price for used cars, and Texas compares it with its own value.',
   },
   {
-    q: 'How do I find the watts of my appliance?',
-    a: 'Look for the rating label on the back, the base or inside the door. If it lists only volts and amps, multiply them to get an upper limit in watts. A plug-in energy meter gives the real figure.',
+    q: 'Which state’s tax do I pay if I buy in another state?',
+    a: 'Normally the state where you register the car, which is where you live. Some states give credit for tax you already paid elsewhere. Ask your title office before you pay the seller’s state.',
   },
   {
-    q: 'Where do the electricity prices come from?',
-    a: `US prices are the state averages published by the Energy Information Administration for ${monthYear(us.sourceAsOf)}. The UK figure is the Ofgem price cap, the Australian one is based on the AER Default Market Offer, and the Canadian one averages 12 cities in Hydro-Québec’s annual comparison.`,
+    q: 'Is a dealer purchase the same?',
+    a: 'The tax rate is usually the same, but dealers add their own document fee, may handle the paperwork, and trade-ins are treated differently. These figures are for private sales, family sales and gifts.',
   },
 ];
 ---
 
 <Base
-  title="Appliance Running Cost Calculator by State | RunningCost"
-  description={`See what any home appliance costs to run where you live. Real electricity prices for all 50 US states, the UK, Canada and Australia, checked ${longDate(lastChecked)}.`}
+  title={`Used Car Tax, Title and Registration Calculator | ${SITE_NAME}`}
+  description={`What you owe the state when you buy a used car from a private seller or get one as a gift. Tax, title and registration for ${states.map((s) => s.name).join(', ')}.`}
   canonical="/"
   jsonLd={[faqLd(faqs)]}
 >
   <section class="wrap hero">
-    <h1>Appliance running cost calculator</h1>
-    <HomeCalculator
-      client:load
-      appliances={heroAppliances}
-      regions={heroRegions}
-      defaultAppliance="dehumidifier"
-      defaultRegion="united-states"
-    />
+    <h1>Used car tax, title and registration calculator</h1>
+    <HomeCalculator client:load states={states} price={EXAMPLE_PRICE} start="texas" />
   </section>
 
-  <section class="section alt" id="appliances">
+  <section class="section alt" id="states">
     <div class="wrap">
-      <h2 class="heading">What costs the most to run</h2>
-      <p class="intro">A month of typical use at the average US price, {rateText(us)} per kWh. Choose one to see it for your state.</p>
-      <div class="section-body"><ApplianceBars rate={us} /></div>
-    </div>
-  </section>
-
-  <section class="section" id="regions">
-    <div class="wrap">
-      <h2 class="display" style="max-width: 15em">{usd(low)} in {cheapName}. {usd(high)} in {dearName}.</h2>
-      <p class="intro" style="margin-top:18px">
-        That is the same dehumidifier, used the same way for a month. Where you live matters as much as what you plug in.
+      <h2 class="heading">The same car, five different bills</h2>
+      <p class="intro">
+        Tax, title and one year’s registration on a {dollars(EXAMPLE_PRICE)} car from a private seller. Choose a state for every fee, the
+        papers to bring and the deadline.
       </p>
-      <div class="section-body"><StateMap /></div>
-      <p class="elsewhere">
-        Outside the US: <a href="/electricity-rates/united-kingdom/">United Kingdom</a>,{' '}
-        <a href="/electricity-rates/canada/">Canada</a>, <a href="/electricity-rates/australia/">Australia</a>.
-      </p>
-    </div>
-  </section>
-
-  <section class="section alt">
-    <div class="wrap">
-      <h2 class="heading">The whole calculation</h2>
-      <p class="intro">No hidden model. This is how a dehumidifier’s daily cost is worked out, and you can check it by hand.</p>
-      <dl class="formula section-body">
-        <div><dt class="note">kilowatts ({pilot.watts.typical} W)</dt><dd>{pilot.watts.typical / 1000}</dd></div>
-        <span class="op" aria-hidden="true">×</span>
-        <div><dt class="note">hours a day</dt><dd>{pilot.hoursPerDayDefault}</dd></div>
-        <span class="op" aria-hidden="true">×</span>
-        <div><dt class="note">per kWh, US average</dt><dd>{rateText(us)}</dd></div>
-        <span class="op" aria-hidden="true">=</span>
-        <div><dt class="note">a day</dt><dd>{usd(worked.costPerDay)}</dd></div>
-      </dl>
-      <p class="answer-text" style="margin-top: 36px; max-width: 38em">
-        Prices come from <a href={us.sourceUrl} rel="noopener">the US Energy Information Administration</a>,{' '}
-        <a href={uk.sourceUrl} rel="noopener">Ofgem</a> and other published sources. Each page names its source and the
-        date we checked it. <a href="/methodology/">Read how we calculate</a>
+      <ul class="bars section-body">
+        {
+          rows.map(({ s, r, place }) => (
+            <li>
+              <a class="bar-row with-outline" href={`/${s.slug}/`}>
+                <StateOutline slug={s.slug} />
+                <span class="bar-name">{s.name}</span>
+                <span class="bar-track"><span class="bar-fill" style={`--w:${((r.total / most) * 100).toFixed(1)}%`} /></span>
+                <span class="bar-value">{dollars(r.total)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="note elsewhere">
+        {rows.filter((x) => x.place).map((x) => `${x.s.name} uses the rate in ${x.place!.name}`).join('. ')}. More states are on the way.
       </p>
     </div>
   </section>
 
   <section class="section">
+    <div class="wrap">
+      <h2 class="display" style="max-width: 14em">Pay $5,000 in Texas. Get taxed on $8,000.</h2>
+      <p class="intro" style="margin-top: 18px">
+        If the state values that car at $10,000, Texas charges {percent(0.0625)} of 80% of its value: {money(tx.taxTotal)}, not $312.50.
+        Georgia ignores your price altogether. That is why the calculator asks for the state’s value where it matters.
+      </p>
+      <p class="more"><a href="/how-we-calculate/">How each state sets the amount</a></p>
+    </div>
+  </section>
+
+  <section class="section alt">
     <div class="wrap split">
-      <h2 class="heading">Questions</h2>
+      <div>
+        <h2 class="heading">Before you pay the seller</h2>
+        <p class="answer-text">Four checks that cost little or nothing.</p>
+      </div>
+      <ul class="facts">
+        <li><strong>Match the VIN</strong><span class="muted">The number on the dashboard, the door frame and the title should be the same.</span></li>
+        <li><strong>Check for theft and salvage</strong><span class="muted">The insurance industry’s <a href="https://www.nicb.org/vincheck" rel="noopener">VINCheck</a> is free.</span></li>
+        <li><strong>Get a title history</strong><span class="muted">The Justice Department lists <a href="https://vehiclehistory.bja.ojp.gov/nmvtis_vehiclehistory" rel="noopener">approved report providers</a>.</span></li>
+        <li><strong>Ask about a loan</strong><span class="muted">If the title shows a lender, get a written release before you hand over money.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2 class="heading">Questions</h2>
+        <p class="note" style="margin-top: 14px">Figures checked {longDate(lastChecked)}.</p>
+      </div>
       <Faq qas={faqs} />
     </div>
   </section>

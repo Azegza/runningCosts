@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { states, lastChecked } from '../data/load';
+import { longDate } from '../lib/text';
+import { SITE_NAME } from '../lib/seo';
+---
+
+<Base
+  title={`How We Calculate Used Car Tax and Fees | ${SITE_NAME}`}
+  description="Where the tax rates and fees come from, how each state sets the amount it taxes, and what the figures leave out."
+  canonical="/how-we-calculate/"
+>
+  <div class="wrap page-top" style="padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(64px, 8vw, 112px)">
+    <h1 class="title">How we calculate</h1>
+    <p class="intro">Tax, plus the title fee, plus registration. The hard part is knowing what the state taxes.</p>
+    <div class="prose section-body">
+      <h2 style="margin-top:0">What gets taxed</h2>
+      <ul>
+        <li><strong>The price you pay:</strong> {states.filter((s) => s.base === 'price').map((s) => s.name).join(', ')}.</li>
+        <li><strong>The state’s own value for the car:</strong> {states.filter((s) => s.base === 'book').map((s) => s.name).join(', ')}.</li>
+        <li><strong>The price, or 80% of the state’s value if that is higher:</strong> {states.filter((s) => s.base === 'price-or-book').map((s) => s.name).join(', ')}.</li>
+      </ul>
+      <p>Until you enter the state’s value, the calculator assumes it equals the price. A bargain car will owe more than that.</p>
+
+      <h2>Local rates</h2>
+      <p>
+        California, Florida and Ohio add local tax based on where the buyer lives. The Florida and Ohio lists cover every
+        county. The California list covers 19 large cities, and “Anywhere else” uses the statewide minimum, which is lower
+        than what many cities charge.
+      </p>
+
+      <h2>Where the figures come from</h2>
+      <p>
+        We use state agencies, state law and county tax offices, and each state page links to its sources. Everything was
+        last checked on {longDate(lastChecked)}. Where we could not find an official page for a rule, the state page says so.
+      </p>
+
+      <h2>What is not included</h2>
+      <p>
+        Dealer fees, insurance, inspections, late penalties, special plates, and small county charges that vary by office.
+        Each state page lists what it leaves out. The office that handles your title has the final word.
+      </p>
+    </div>
+  </div>
+</Base>

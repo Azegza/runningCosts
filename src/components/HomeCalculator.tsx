@@ -1,105 +1,59 @@
 import { useState } from 'react';
-import { computeCost, costFromDailyKwh, formatMoney } from '../lib/calc';
-import { canonicalPath } from '../lib/urls';
-import { rateText } from '../lib/text';
-import { Chevron, RegionOptions, SliderField } from './controls';
+import type { CarState, DealId } from '../data/schema';
+import { calculate, dollars, isGift, money } from '../lib/calc';
+import { DEALS } from '../lib/text';
+import { Chevron, MoneyInput, SliderField } from './controls';
 
-/**
- * Home hero. The headline sentence is the calculator: the underlined words are
- * native pop-up menus. Same calculation engine as every other page (A1).
- */
-export interface HeroAppliance {
-  slug: string;
-  subject: string;
-  watts: number;
-  hours: number;
-  kwhPerDay: number | null;
-}
-export interface HeroRegion {
-  id: string;
-  label: string;
-  /** Name as it reads mid-sentence: "the US". */
-  place: string;
-  country: 'us' | 'uk' | 'ca' | 'au';
-  kwhRate: number;
-  currency: 'USD' | 'GBP' | 'CAD' | 'AUD';
-}
-export interface HomeCalculatorProps {
-  appliances: HeroAppliance[];
-  regions: HeroRegion[];
-  defaultAppliance: string;
-  defaultRegion: string;
-}
-
-export default function HomeCalculator(props: HomeCalculatorProps) {
-  const [appliance, setAppliance] = useState(
-    props.appliances.find((a) => a.slug === props.defaultAppliance) ?? props.appliances[0],
-  );
-  const [region, setRegion] = useState(props.regions.find((r) => r.id === props.defaultRegion) ?? props.regions[0]);
-  const [usage, setUsage] = useState(appliance.kwhPerDay ?? appliance.hours);
-
-  const kwhMode = appliance.kwhPerDay != null;
-  const c = kwhMode
-    ? costFromDailyKwh(usage, region.kwhRate)
-    : computeCost({ watts: appliance.watts, hoursPerDay: usage, kwhRate: region.kwhRate });
-  const readout = kwhMode ? `${usage.toFixed(1)} kWh` : `${usage} ${usage === 1 ? 'hour' : 'hours'}`;
+/** Home page: the headline sentence is the calculator. Underlined words are native menus. */
+export default function HomeCalculator({ states, price: startPrice, start }: { states: CarState[]; price: number; start: string }) {
+  const [deal, setDeal] = useState<DealId>('private');
+  const [slug, setSlug] = useState(start);
+  const [price, setPrice] = useState(String(startPrice));
+  const s = states.find((x) => x.slug === slug)!;
+  const n = Number(price);
+  const r = calculate(s, { deal, price: isGift(deal) ? 0 : n, value: n });
+  const place = s.localities.find((l) => l.id === s.defaultLocality);
+  const taxed = s.deals[deal].kind === 'full';
 
   return (
     <div>
-      <p className="statement" aria-live="polite">
+      <p className="statement">
         <span className="inline-pick">
-          <span>{appliance.subject}</span>
+          <span>{DEALS.find((d) => d.id === deal)!.sentence}</span>
           <Chevron />
-          <select
-            aria-label="Appliance"
-            value={appliance.slug}
-            onChange={(e) => {
-              const a = props.appliances.find((x) => x.slug === e.target.value);
-              if (!a) return;
-              setAppliance(a);
-              setUsage(a.kwhPerDay ?? a.hours);
-            }}
-          >
-            {props.appliances.map((a) => <option key={a.slug} value={a.slug}>{a.subject}</option>)}
+          <select aria-label="How you are getting the car" value={deal} onChange={(e) => setDeal(e.target.value as DealId)}>
+            {DEALS.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
           </select>
         </span>{' '}
-        in{' '}
+        a <span className="amount">{dollars(n)}</span> car in{' '}
         <span className="inline-pick">
-          <span>{region.place}</span>
+          <span>{s.name}</span>
           <Chevron />
-          <select
-            aria-label="Region"
-            value={region.id}
-            onChange={(e) => {
-              const r = props.regions.find((x) => x.id === e.target.value);
-              if (r) setRegion(r);
-            }}
-          >
-            <RegionOptions regions={props.regions} />
+          <select aria-label="State" value={slug} onChange={(e) => setSlug(e.target.value)}>
+            {states.map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}
           </select>
         </span>{' '}
-        costs <span className="amount">{formatMoney(c.costPerMonth, region.currency)}</span> a&nbsp;month.
+        costs <span className="amount" aria-live="polite">{dollars(r.total)}</span> in tax and&nbsp;fees.
       </p>
 
       <div className="hero-controls">
         <SliderField
-          id="usage"
-          label={kwhMode ? 'Energy a day' : 'Use a day'}
-          value={readout}
-          valueText={readout}
-          current={usage}
-          min={kwhMode ? 0.1 : 0.5}
-          max={kwhMode ? Math.max(2, Math.round((appliance.kwhPerDay ?? 1) * 3)) : 24}
-          step={kwhMode ? 0.1 : 0.5}
-          onChange={setUsage}
+          id="price"
+          label={isGift(deal) ? 'What the car is worth' : 'Price of the car'}
+          value={<MoneyInput label="Amount in dollars" value={price} onChange={setPrice} />}
+          valueText={money(n)}
+          current={n}
+          min={0}
+          max={50000}
+          step={500}
+          onChange={(v) => setPrice(String(v))}
         />
-        <a className="btn" href={canonicalPath(appliance.slug, { country: region.country, region: region.id })}>
-          See the full breakdown
-        </a>
+        <a className="btn" href={`/${s.slug}/`}>See every fee in {s.name}</a>
       </div>
       <p className="note hero-source">
-        {kwhMode ? '' : `A typical ${appliance.watts.toLocaleString('en-US')} W unit. `}
-        Electricity at {rateText(region)} per kWh, the published average for {region.place}.
+        {money(r.taxTotal)} in tax and {money(r.feeTotal)} in title and registration fees.
+        {taxed && place ? ` Uses the rate in ${place.name}.` : ''}
+        {taxed && s.base !== 'price' ? ' Assumes the state values the car at the same amount.' : ''}
       </p>
     </div>
   );

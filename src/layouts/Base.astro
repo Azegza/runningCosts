@@ -2,51 +2,31 @@
 import '@fontsource-variable/geist/index.css';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.css';
-import { getImage } from 'astro:assets';
-import type { Appliance } from '../data/schema';
-import { appliances } from '../data/load';
-import { photoFor } from '../lib/photos';
-import { lastChecked } from '../lib/regions';
+import { states, lastChecked } from '../data/load';
 import { SITE_NAME, siteLd, webPageLd } from '../lib/seo';
+import { SITE } from '../site';
 
-export interface Alternate {
-  lang: string;
-  path: string;
-}
 interface Props {
   title: string;
   description: string;
   canonical: string;
   jsonLd?: unknown[];
-  /** Same page for other countries (hreflang). */
-  alternates?: Alternate[];
-  /** File in /og/, without extension. */
-  ogImage?: string;
   noindex?: boolean;
-  /** Appliance whose photo is on this page. */
-  photo?: Appliance;
+  /** When the figures on this page were last checked. */
+  checked?: string;
 }
-const { title, description, canonical, jsonLd = [], alternates = [], ogImage = 'default', noindex = false, photo } = Astro.props;
-const site = Astro.site?.href ?? 'https://runningcost.com/';
+const { title, description, canonical, jsonLd = [], checked = lastChecked } = Astro.props;
+const noindex = Astro.props.noindex || !SITE.live;
+const site = Astro.site!.href;
 const canonicalUrl = new URL(canonical, site).href;
-const image = new URL(`/og/${ogImage}.png`, site).href;
-const photoFile = photo && photoFor(photo.slug);
-const photoLd =
-  photo?.image && photoFile
-    ? {
-        url: new URL((await getImage({ src: photoFile, format: 'jpg', width: 1100 })).src, site).href,
-        caption: photo.image.alt,
-        credit: photo.image.credit,
-        sourcePage: photo.image.sourcePage,
-      }
-    : undefined;
+const image = new URL('/og/default.png', site).href;
 const blocks = noindex
   ? []
-  : [siteLd(site), webPageLd({ url: canonicalUrl, name: title, description, dateModified: lastChecked, photo: photoLd }, site), ...jsonLd];
+  : [siteLd(site), webPageLd({ url: canonicalUrl, name: title, description, dateModified: checked }, site), ...jsonLd];
 const navLinks = [
-  { href: '/#appliances', label: 'Appliances' },
-  { href: '/electricity-rates/', label: 'Electricity rates' },
-  { href: '/methodology/', label: 'How we calculate' },
+  { href: '/#states', label: 'States' },
+  { href: '/gift-a-car/', label: 'Gifting a car' },
+  { href: '/how-we-calculate/', label: 'How we calculate' },
 ];
 const path = Astro.url.pathname;
 ---
@@ -64,7 +44,6 @@ const path = Astro.url.pathname;
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     {!noindex && <meta name="robots" content="max-image-preview:large, max-snippet:-1" />}
-    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.path, site).href} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -85,7 +64,7 @@ const path = Astro.url.pathname;
     <a class="skip" href="#main">Skip to content</a>
     <header class="nav material-chrome">
       <div class="wrap nav-row">
-        <a href="/" class="wordmark">RunningCost</a>
+        <a href="/" class="wordmark">{SITE_NAME}</a>
         <div class="nav-end">
         <nav class="nav-links" aria-label="Main">
           {navLinks.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
@@ -101,12 +80,12 @@ const path = Astro.url.pathname;
       </div>
     </header>
     <nav class="menu" id="menu" popover aria-label="Menu">
-      <a href="/#appliances">Appliances</a>
+      <a href="/#states">States</a>
       <ul class="facts">
-        {appliances.map((a) => <li style="padding:0;border:0"><a href={`/cost-to-run/${a.slug}/`}>{a.name}</a></li>)}
+        {states.map((x) => <li style="padding:0;border:0"><a href={`/${x.slug}/`}>{x.name}</a></li>)}
       </ul>
-      <a href="/electricity-rates/">Electricity rates</a>
-      <a href="/methodology/">How we calculate</a>
+      <a href="/gift-a-car/">Gifting a car</a>
+      <a href="/how-we-calculate/">How we calculate</a>
     </nav>
     <div class="nav-spacer"></div>
 
@@ -118,34 +97,29 @@ const path = Astro.url.pathname;
       <div class="wrap">
         <div class="footer-cols">
           <div>
-            <h2>Cost to run</h2>
+            <h2>Used car tax and fees</h2>
             <ul class="two-col">
-              {appliances.map((a) => <li><a href={`/cost-to-run/${a.slug}/`}>{a.name}</a></li>)}
+              {states.map((x) => <li><a href={`/${x.slug}/`}>{x.name}</a></li>)}
             </ul>
           </div>
           <div>
-            <h2>Electricity rates</h2>
-            <ul>
-              <li><a href="/electricity-rates/">United States, by state</a></li>
-              <li><a href="/electricity-rates/united-kingdom/">United Kingdom</a></li>
-              <li><a href="/electricity-rates/canada/">Canada</a></li>
-              <li><a href="/electricity-rates/australia/">Australia</a></li>
-            </ul>
+            <h2>Guides</h2>
+            <ul><li><a href="/gift-a-car/">Gifting a car</a></li></ul>
           </div>
           <div>
             <h2>About</h2>
             <ul>
-              <li><a href="/methodology/">How we calculate</a></li>
+              <li><a href="/how-we-calculate/">How we calculate</a></li>
               <li><a href="/privacy/">Privacy and disclosure</a></li>
             </ul>
           </div>
         </div>
         <div class="legal">
           <p>
-            Figures are estimates from typical wattages and published electricity prices. Fixed charges on
-            your bill can add to them. Your cost depends on your model, your use and your tariff.
+            These are estimates, not tax or legal advice. Your state or county office sets the final amount. This site is
+            independent and is not part of any government agency.
           </p>
-          <p>© {lastChecked.slice(0, 4)} RunningCost</p>
+          <p>© {lastChecked.slice(0, 4)} {SITE_NAME}</p>
         </div>
       </div>
     </footer>
