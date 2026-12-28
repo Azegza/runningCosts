@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Calculator from '../../components/Calculator.tsx';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Faq from '../../components/Faq.astro';
+import StateOutline from '../../components/StateOutline.astro';
 import { states } from '../../data/load';
 import { calculate, dollars, money, percent } from '../../lib/calc';
 import { DEALS, EXAMPLE_PRICE, longDate } from '../../lib/text';
@@ -61,6 +62,7 @@ const feeText = (i: (typeof feeRows)[number]['i']) =>
     <Breadcrumbs crumbs={crumbs} />
     <div class="answer">
       <div>
+        <StateOutline slug={s.slug} class="outline-large" />
         <h1 class="title">Used car tax and fees in {s.name}</h1>
         <p>
           <span class="big long">{dollars(example.total)}</span>
@@ -157,7 +159,7 @@ const feeText = (i: (typeof feeRows)[number]['i']) =>
     <div class="wrap">
       <h2 class="heading">Other states</h2>
       <ul class="link-row" style="margin-top: 16px">
-        {states.filter((x) => x.slug !== s.slug).map((x) => <li><a href={`/${x.slug}/`}>{x.name}</a></li>)}
+        {states.filter((x) => x.slug !== s.slug).map((x) => <li><a class="with-shape" href={`/${x.slug}/`}><StateOutline slug={x.slug} />{x.name}</a></li>)}
         <li><a href="/gift-a-car/">Gifting a car, state by state</a></li>
       </ul>
     </div>

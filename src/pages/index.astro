@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HomeCalculator from '../components/HomeCalculator.tsx';
 import Faq from '../components/Faq.astro';
+import StateOutline from '../components/StateOutline.astro';
 import { states, lastChecked } from '../data/load';
 import { calculate, dollars, money, percent } from '../lib/calc';
 import { EXAMPLE_PRICE, longDate } from '../lib/text';
@@ -55,7 +56,8 @@ const faqs = [
         {
           rows.map(({ s, r, place }) => (
             <li>
-              <a class="bar-row" href={`/${s.slug}/`}>
+              <a class="bar-row with-outline" href={`/${s.slug}/`}>
+                <StateOutline slug={s.slug} />
                 <span class="bar-name">{s.name}</span>
                 <span class="bar-track"><span class="bar-fill" style={`--w:${((r.total / most) * 100).toFixed(1)}%`} /></span>
                 <span class="bar-value">{dollars(r.total)}</span>
